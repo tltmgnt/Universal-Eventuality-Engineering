@@ -603,3 +603,5 @@ mod tests {
         assert_eq!(obligations.last().unwrap().eventuality_id, "E160");
     }
 }
+
+pub mod integration;
