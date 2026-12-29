@@ -30,7 +30,7 @@ An obligation is identified by the pair:
 
 `(eventuality_id, dimension)`
 
-For example, `(E001, detection)` and `(E001, recovery)` are separate obligations. The current generator materializes these pairs from the validated registry and initializes each status to `not_assessed`.
+For example, `(E001, detection)` and `(E001, recovery)` are separate obligations. The current generator materializes these pairs from the validated registry and initializes each status to `not_assessed`. The generated 160-row, six-column view is checked in at [EVENTUALITY_MASTER_MATRIX.md](EVENTUALITY_MASTER_MATRIX.md); the JSON registry remains the source of truth.
 
 ## Next work
 
