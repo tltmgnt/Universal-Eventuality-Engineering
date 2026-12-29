@@ -279,7 +279,7 @@ fn valid_event_id(value: &str) -> bool {
 
 fn unique_event_map<T>(
     events: Vec<T>,
-    id: impl Fn(&T) -> &str,
+    id: impl for<'a> Fn(&'a T) -> &'a str,
 ) -> Result<BTreeMap<String, T>, InteropError> {
     let mut mapped = BTreeMap::new();
     for event in events {
