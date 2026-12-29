@@ -23,9 +23,9 @@ pub enum Dimension {
     Detection,
     Classification,
     Handling,
-    Persistence,
+    Evidence,
+    Recovery,
     Governance,
-    Verification,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
