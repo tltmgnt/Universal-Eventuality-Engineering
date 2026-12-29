@@ -117,7 +117,10 @@ impl Evidence {
             return Err(ValidationError::InvalidCommit);
         }
         if self.sha256.len() != 64
-            || !self.sha256.bytes().all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
+            || !self
+                .sha256
+                .bytes()
+                .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
         {
             return Err(ValidationError::InvalidDigest);
         }
@@ -131,10 +134,7 @@ impl Evidence {
 impl Eventuality {
     pub fn validate(&self) -> Result<(), ValidationError> {
         let bytes = self.id.as_bytes();
-        if bytes.len() != 4
-            || bytes[0] != b'E'
-            || !bytes[1..].iter().all(u8::is_ascii_digit)
-        {
+        if bytes.len() != 4 || bytes[0] != b'E' || !bytes[1..].iter().all(u8::is_ascii_digit) {
             return Err(ValidationError::InvalidId);
         }
         if self.title.trim().is_empty() {
@@ -150,7 +150,10 @@ impl Eventuality {
                 evidence.validate()?;
             }
             if assessment.status == CoverageStatus::Verified
-                && !assessment.evidence.iter().any(|e| e.outcome == EvidenceOutcome::Pass)
+                && !assessment
+                    .evidence
+                    .iter()
+                    .any(|e| e.outcome == EvidenceOutcome::Pass)
             {
                 return Err(ValidationError::VerifiedWithoutEvidence);
             }
@@ -215,7 +218,10 @@ mod tests {
     fn verified_without_passing_evidence_is_rejected() {
         let mut event = empty_event();
         event.assessments[0].status = CoverageStatus::Verified;
-        assert_eq!(event.validate(), Err(ValidationError::VerifiedWithoutEvidence));
+        assert_eq!(
+            event.validate(),
+            Err(ValidationError::VerifiedWithoutEvidence)
+        );
     }
 
     #[test]
