@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/uee-core"]
+members = ["crates/uee-core", "crates/tga-omega"]
 
 [workspace.package]
 edition = "2021"
