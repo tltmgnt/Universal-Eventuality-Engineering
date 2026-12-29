@@ -638,7 +638,6 @@ mod tests {
         assert_eq!(imported.events.len(), EXPECTED_EVENT_COUNT);
     }
 
-
     #[test]
     fn five_operational_dimensions_round_trip_without_positional_aliasing() {
         for (uee, imia) in [
