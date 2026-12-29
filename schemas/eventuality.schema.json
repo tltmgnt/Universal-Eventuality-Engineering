@@ -22,7 +22,7 @@
       "required": ["dimension", "status", "evidence"],
       "properties": {
         "dimension": {
-          "enum": ["detection", "classification", "handling", "persistence", "governance", "verification"]
+          "enum": ["detection", "classification", "handling", "evidence", "recovery", "governance"]
         },
         "status": {
           "enum": ["not_assessed", "unmapped", "partially_mapped", "mapped", "verified", "regression_detected", "blocked", "inconclusive"]
