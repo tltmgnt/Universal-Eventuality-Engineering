@@ -23,6 +23,11 @@ jobs:
       - name: Test
         run: cargo test --workspace
       - name: Validate canonical taxonomy registry
-        run: cargo run -p uee-core --bin uee-validate-taxonomy -- taxonomy/registry.v1.json
+        run: cargo run -p uee-core --bin uee-validate-taxonomy -- taxonomy/registry.v1.json --check-matrix docs/EVENTUALITY_MASTER_MATRIX.md
+      - name: Validate JSON documents parse
+        run: |
+          python -m json.tool schemas/taxonomy-registry.schema.json >/dev/null
+          python -m json.tool taxonomy/registry.v1.json >/dev/null
+          python -m json.tool schemas/eventuality.schema.json >/dev/null
       - name: Lint
         run: cargo clippy --workspace --all-targets -- -D warnings
