@@ -83,10 +83,10 @@ For dimension \(d\), define target requirement weight:
 
 \[
 W_d=\sum_{v\in V^*_d}w(v)+
-\mathbf{1}_{d=S}\sum_{e\in E^*_{required}}w(e)
+\mathbf{1}_{d=S}\left(\sum_{e\in E^*_{required}}w(e)+\sum_{v\in V^*: \pi(v)\neq\bot}w(v)\right)
 \]
 
-Define unresolved weight as the sum of weights of missing, unknown, contradictory, and missing-required-relationship gaps in that dimension:
+Define unresolved weight as the sum of weights of missing, unknown, contradictory, and missing-required-relationship and hierarchy-mismatch gaps in that dimension:
 
 \[
 U_d=\sum_{g\in G_d^{unresolved}}w(g)
