@@ -3,6 +3,8 @@
 //! This crate intentionally distinguishes a requirement mapping from verified
 //! evidence. It does not claim that a local record proves system-wide coverage.
 
+pub mod catalog;
+
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
