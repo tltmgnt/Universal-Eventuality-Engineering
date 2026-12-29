@@ -59,7 +59,8 @@
               "unknown",
               "contradictory",
               "missing_relationship",
-              "unexpected_relationship"
+              "unexpected_relationship",
+              "hierarchy_mismatch"
             ]
           },
           "subject_id": {
@@ -177,4 +178,4 @@
     }
   },
   "additionalProperties": false
-}\n
+}
