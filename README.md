@@ -58,7 +58,7 @@ The registry reserves E001–E160 without inventing definitions. Each ID produce
 | Area | Status |
 |---|---|
 | Rust assurance model | Initial implementation |
-| Unit tests | Authored; CI execution pending |
+| Unit tests | 14 passed on exact feature-branch CI run; revalidate each new commit |
 | E001–E160 namespace registry | Reserved IDs; definitions await governed review |
 | External application adapters | Not implemented |
 | Lean proofs | Specification sketch; pending |
