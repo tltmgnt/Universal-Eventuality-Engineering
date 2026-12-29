@@ -305,8 +305,8 @@ fn validate_dependencies(
     events: &BTreeMap<String, RegistryEvent>,
 ) -> Result<(), InteropError> {
     for (event_id, event) in events {
-        let upstream: BTreeSet<_> = event.dependencies.upstream_event_ids.iter().collect();
-        let downstream: BTreeSet<_> = event.dependencies.downstream_event_ids.iter().collect();
+        let upstream: BTreeSet<_> = event.dependencies.upstream_event_ids.iter().cloned().collect();
+        let downstream: BTreeSet<_> = event.dependencies.downstream_event_ids.iter().cloned().collect();
         if upstream.len() != event.dependencies.upstream_event_ids.len()
             || downstream.len() != event.dependencies.downstream_event_ids.len()
             || upstream.contains(event_id)
@@ -315,7 +315,7 @@ fn validate_dependencies(
             return Err(InteropError::InvalidDependency(event_id.clone()));
         }
         for related in upstream.iter().chain(downstream.iter()) {
-            if !events.contains_key(*related) {
+            if !events.contains_key(related) {
                 return Err(InteropError::InvalidDependency(event_id.clone()));
             }
         }
@@ -331,20 +331,20 @@ fn validate_dependencies(
             _ => {}
         }
         for related in upstream {
-            let reciprocal = &events[related].dependencies.downstream_event_ids;
+            let reciprocal = &events[&related].dependencies.downstream_event_ids;
             if !reciprocal.contains(event_id) {
                 return Err(InteropError::NonReciprocalDependency(
-                    related.to_string(),
+                    related,
                     event_id.clone(),
                 ));
             }
         }
         for related in downstream {
-            let reciprocal = &events[related].dependencies.upstream_event_ids;
+            let reciprocal = &events[&related].dependencies.upstream_event_ids;
             if !reciprocal.contains(event_id) {
                 return Err(InteropError::NonReciprocalDependency(
                     event_id.clone(),
-                    related.to_string(),
+                    related,
                 ));
             }
         }
@@ -459,10 +459,7 @@ mod tests {
                 "recovery_action": "Retry only when safe",
                 "terminal_disposition": "REVIEW"
             });
-            let mut catalog = base.clone();
-            catalog.as_object_mut().unwrap().remove("event_id");
-            catalog["event_id"] = json!(id);
-            catalog_events.push(catalog);
+            catalog_events.push(base.clone());
 
             let mut registry = base;
             registry["dependencies"] = json!({
