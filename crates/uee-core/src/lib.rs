@@ -182,7 +182,6 @@ impl Eventuality {
     }
 }
 
-
 /// The reviewed lifecycle of a canonical eventuality definition.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -250,12 +249,7 @@ impl TaxonomyEntry {
             return Err(ValidationError::InvalidId);
         }
 
-        let descriptive_fields = [
-            &self.title,
-            &self.definition,
-            &self.owner,
-            &self.rationale,
-        ];
+        let descriptive_fields = [&self.title, &self.definition, &self.owner, &self.rationale];
         match self.lifecycle {
             TaxonomyLifecycle::Reserved => {
                 if descriptive_fields.iter().any(|field| field.is_some())
@@ -348,7 +342,10 @@ impl TaxonomyRegistry {
         self.validate()?;
         if self.entries.len() != CANONICAL_EVENTUALITY_COUNT
             || (1..=CANONICAL_EVENTUALITY_COUNT).any(|number| {
-                !self.entries.iter().any(|entry| entry.id == format!("E{number:03}"))
+                !self
+                    .entries
+                    .iter()
+                    .any(|entry| entry.id == format!("E{number:03}"))
             })
         {
             return Err(ValidationError::IncompleteTaxonomy);
@@ -357,9 +354,7 @@ impl TaxonomyRegistry {
     }
 
     /// Materialize six NOT_ASSESSED obligations per canonical eventuality.
-    pub fn assessment_obligations(
-        &self,
-    ) -> Result<Vec<AssessmentObligation>, ValidationError> {
+    pub fn assessment_obligations(&self) -> Result<Vec<AssessmentObligation>, ValidationError> {
         self.validate_complete()?;
         let mut obligations = Vec::with_capacity(CANONICAL_OBLIGATION_COUNT);
         let mut entries: Vec<&TaxonomyEntry> = self.entries.iter().collect();
@@ -491,13 +486,21 @@ mod tests {
         let obligations = registry.assessment_obligations().unwrap();
 
         assert_eq!(obligations.len(), CANONICAL_OBLIGATION_COUNT);
-        assert!(obligations.iter().all(|item| item.status == CoverageStatus::NotAssessed));
+        assert!(obligations
+            .iter()
+            .all(|item| item.status == CoverageStatus::NotAssessed));
         assert_eq!(
-            obligations.iter().filter(|item| item.eventuality_id == "E001").count(),
+            obligations
+                .iter()
+                .filter(|item| item.eventuality_id == "E001")
+                .count(),
             DIMENSIONS.len()
         );
         assert_eq!(
-            obligations.iter().filter(|item| item.eventuality_id == "E160").count(),
+            obligations
+                .iter()
+                .filter(|item| item.eventuality_id == "E160")
+                .count(),
             DIMENSIONS.len()
         );
     }
@@ -506,21 +509,30 @@ mod tests {
     fn registry_rejects_duplicate_identifier() {
         let mut registry = reserved_registry();
         registry.entries[1].id = "E001".into();
-        assert_eq!(registry.validate(), Err(ValidationError::DuplicateTaxonomyId));
+        assert_eq!(
+            registry.validate(),
+            Err(ValidationError::DuplicateTaxonomyId)
+        );
     }
 
     #[test]
     fn registry_rejects_missing_identifier() {
         let mut registry = reserved_registry();
         registry.entries.pop();
-        assert_eq!(registry.validate_complete(), Err(ValidationError::IncompleteTaxonomy));
+        assert_eq!(
+            registry.validate_complete(),
+            Err(ValidationError::IncompleteTaxonomy)
+        );
     }
 
     #[test]
     fn reserved_entry_cannot_smuggle_unreviewed_definition() {
         let mut registry = reserved_registry();
         registry.entries[0].title = Some("Unapproved definition".into());
-        assert_eq!(registry.validate(), Err(ValidationError::InvalidTaxonomyEntry));
+        assert_eq!(
+            registry.validate(),
+            Err(ValidationError::InvalidTaxonomyEntry)
+        );
     }
 
     #[test]
@@ -534,7 +546,10 @@ mod tests {
             entry.owner = Some("taxonomy-review-board".into());
             entry.rationale = Some("Supported by reviewed source material.".into());
         }
-        assert_eq!(registry.validate(), Err(ValidationError::InvalidTaxonomyEntry));
+        assert_eq!(
+            registry.validate(),
+            Err(ValidationError::InvalidTaxonomyEntry)
+        );
         {
             let entry = &mut registry.entries[0];
             entry.approved_by = Some("reviewer-role".into());
@@ -557,9 +572,15 @@ mod tests {
             entry.approval_reference = Some("decision-record-002".into());
             entry.superseded_by = Some("E999".into());
         }
-        assert_eq!(registry.validate(), Err(ValidationError::InvalidSupersession));
+        assert_eq!(
+            registry.validate(),
+            Err(ValidationError::InvalidSupersession)
+        );
         registry.entries[1].superseded_by = Some("E001".into());
-        assert_eq!(registry.validate(), Err(ValidationError::InvalidSupersession));
+        assert_eq!(
+            registry.validate(),
+            Err(ValidationError::InvalidSupersession)
+        );
         {
             let target = &mut registry.entries[0];
             target.lifecycle = TaxonomyLifecycle::Approved;
@@ -581,5 +602,4 @@ mod tests {
         assert_eq!(obligations.first().unwrap().eventuality_id, "E001");
         assert_eq!(obligations.last().unwrap().eventuality_id, "E160");
     }
-
 }
