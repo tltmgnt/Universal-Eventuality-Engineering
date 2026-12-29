@@ -67,6 +67,8 @@ pub struct Relationship {
     pub to: String,
     pub kind: String,
     pub required: bool,
+    /// Non-negative contribution to structural coverage; not a probability.
+    pub weight: f64,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -149,6 +151,8 @@ pub enum ModelError {
     MissingEndpoint(String),
     #[error("required relationship has invalid weight semantics: {0}")]
     InvalidRelationship(String),
+    #[error("duplicate semantic relationship: {0}")]
+    DuplicateSemanticRelationship(String),
 }
 
 impl SystemModel {
@@ -186,6 +190,7 @@ impl SystemModel {
             }
         }
         let mut edge_ids = BTreeSet::new();
+        let mut semantic_edges = BTreeSet::new();
         for edge in &self.relationships {
             if edge.id.trim().is_empty() || !edge_ids.insert(edge.id.as_str()) {
                 return Err(ModelError::InvalidOrDuplicateRelationship(edge.id.clone()));
@@ -196,8 +201,12 @@ impl SystemModel {
             if !by_id.contains_key(edge.to.as_str()) {
                 return Err(ModelError::MissingEndpoint(edge.to.clone()));
             }
-            if edge.kind.trim().is_empty() {
+            if edge.kind.trim().is_empty() || !edge.weight.is_finite() || edge.weight < 0.0 {
                 return Err(ModelError::InvalidRelationship(edge.id.clone()));
+            }
+            let semantic = (edge.from.as_str(), edge.to.as_str(), edge.kind.as_str());
+            if !semantic_edges.insert(semantic) {
+                return Err(ModelError::DuplicateSemanticRelationship(edge.id.clone()));
             }
         }
         Ok(())
@@ -309,7 +318,7 @@ pub fn analyze(observed: &SystemModel, target: &SystemModel) -> Result<AnalysisR
                 kind: GapKind::MissingRelationship,
                 subject_id: edge.id.clone(),
                 description: format!("Required relationship missing: {} -[{}]-> {}", edge.from, edge.kind, edge.to),
-                weight: endpoint.weight,
+                weight: edge.weight,
                 hard_constraint: endpoint.hard_constraint,
                 hierarchy_path: hierarchy_path(endpoint, &target_by_id),
                 evidence_refs: vec![],
@@ -339,11 +348,18 @@ pub fn analyze(observed: &SystemModel, target: &SystemModel) -> Result<AnalysisR
     let mut total_unresolved = 0.0;
     for dimension in DIMENSIONS {
         let requirements: Vec<&Element> = target.elements.iter().filter(|e| e.dimension == dimension).collect();
-        let required_weight: f64 = requirements.iter().map(|e| e.weight).sum();
+        let mut required_weight: f64 = requirements.iter().map(|e| e.weight).sum();
+        if dimension == GapDimension::Structural {
+            required_weight += target.relationships.iter().filter(|e| e.required).map(|e| e.weight).sum::<f64>();
+        }
         let unresolved_weight: f64 = gaps.iter()
             .filter(|g| g.dimension == dimension && !matches!(g.kind, GapKind::Unexpected | GapKind::UnexpectedRelationship))
             .map(|g| g.weight).sum();
         let relevant: Vec<&Gap> = gaps.iter().filter(|g| g.dimension == dimension).collect();
+        let edge_unresolved_weight = if dimension == GapDimension::Structural {
+            gaps.iter().filter(|g| g.dimension == GapDimension::Structural && g.kind == GapKind::MissingRelationship).map(|g| g.weight).sum::<f64>()
+        } else { 0.0 };
+        let unresolved_weight = unresolved_weight + edge_unresolved_weight;
         total_required += required_weight;
         total_unresolved += unresolved_weight;
         dimensions.push(DimensionScore {
@@ -438,7 +454,7 @@ mod tests {
     fn detects_missing_required_relationship() {
         let observed = model("observed", vec![element("a", ElementState::Present, false), element("b", ElementState::Present, false)], vec![]);
         let target = model("target", vec![element("a", ElementState::Present, false), element("b", ElementState::Present, false)], vec![
-            Relationship { id: "r1".into(), from: "a".into(), to: "b".into(), kind: "depends_on".into(), required: true }
+            Relationship { id: "r1".into(), from: "a".into(), to: "b".into(), kind: "depends_on".into(), required: true, weight: 1.0 }
         ]);
         let report = analyze(&observed, &target).unwrap();
         assert!(report.gaps.iter().any(|g| g.kind == GapKind::MissingRelationship));
