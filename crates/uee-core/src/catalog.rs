@@ -110,6 +110,28 @@ pub struct CatalogReference {
     pub registry_sha256: String,
 }
 
+impl CatalogReference {
+    /// Re-checks the identity and provenance fields before a reference is reused.
+    pub fn validate(&self) -> Result<(), InteropError> {
+        if self.repository != IMIA_REPOSITORY
+            || self.catalog_path != CATALOG_PATH
+            || self.registry_path != REGISTRY_PATH
+            || self.catalog_schema != CATALOG_SCHEMA
+            || self.catalog_version.trim().is_empty()
+            || self.registry_version.trim().is_empty()
+        {
+            return Err(InteropError::InvalidCatalogIdentity);
+        }
+        if !valid_commit(&self.source_commit) {
+            return Err(InteropError::InvalidSourceCommit);
+        }
+        if !valid_digest(&self.catalog_sha256) || !valid_digest(&self.registry_sha256) {
+            return Err(InteropError::InvalidDigest);
+        }
+        Ok(())
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EventApplicability {
     Applicable,
@@ -420,18 +442,20 @@ pub fn import_imia_snapshot(
         });
     }
 
+    let reference = CatalogReference {
+        repository: IMIA_REPOSITORY,
+        catalog_path: CATALOG_PATH,
+        registry_path: REGISTRY_PATH,
+        catalog_schema: catalog.schema,
+        catalog_version: catalog.version,
+        registry_version: registry.registry_version,
+        source_commit: source_commit.to_owned(),
+        catalog_sha256: digest(catalog_json),
+        registry_sha256: digest(registry_json),
+    };
+    reference.validate()?;
     Ok(ImportedRegistry {
-        reference: CatalogReference {
-            repository: IMIA_REPOSITORY,
-            catalog_path: CATALOG_PATH,
-            registry_path: REGISTRY_PATH,
-            catalog_schema: catalog.schema,
-            catalog_version: catalog.version,
-            registry_version: registry.registry_version,
-            source_commit: source_commit.to_owned(),
-            catalog_sha256: digest(catalog_json),
-            registry_sha256: digest(registry_json),
-        },
+        reference,
         events: imported,
     })
 }
@@ -523,6 +547,7 @@ mod tests {
         assert_eq!(imported.reference.source_commit, COMMIT);
         assert_eq!(imported.reference.catalog_sha256, digest(&catalog));
         assert_eq!(imported.reference.registry_sha256, digest(&registry));
+        assert_eq!(imported.reference.validate(), Ok(()));
         assert_eq!(
             imported.events[0].coverage.detection,
             ImiaCoverageStatus::NotImplemented
