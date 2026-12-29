@@ -362,10 +362,6 @@ pub fn analyze(observed: &SystemModel, target: &SystemModel) -> Result<AnalysisR
             gaps.iter().filter(|g| g.dimension == GapDimension::Structural && g.kind == GapKind::MissingRelationship).map(|g| g.weight).sum::<f64>()
         } else { 0.0 };
         let unresolved_weight = unresolved_weight + edge_unresolved_weight;
-        let edge_unresolved_weight = if dimension == GapDimension::Structural {
-            gaps.iter().filter(|g| g.dimension == GapDimension::Structural && g.kind == GapKind::MissingRelationship).map(|g| g.weight).sum::<f64>()
-        } else { 0.0 };
-        let unresolved_weight = unresolved_weight + edge_unresolved_weight;
         total_required += required_weight;
         total_unresolved += unresolved_weight;
         dimensions.push(DimensionScore {
