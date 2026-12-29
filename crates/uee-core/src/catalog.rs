@@ -53,47 +53,52 @@ pub enum ImiaCoverageDimension {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum CrosswalkTarget {
+pub enum UeeToImiaTarget {
     Operational(ImiaCoverageDimension),
     VerificationGateOnly,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ImiaToUeeTarget {
+    Operational(Dimension),
     HostSpecific,
 }
 
 /// UEE Verification is a gate, not an IMIA operational coverage dimension.
 /// IMIA Recovery remains host-specific and is not aliased to UEE Verification.
-pub fn uee_to_imia_dimension(dimension: Dimension) -> CrosswalkTarget {
+pub fn uee_to_imia_dimension(dimension: Dimension) -> UeeToImiaTarget {
     match dimension {
-        Dimension::Detection => CrosswalkTarget::Operational(ImiaCoverageDimension::Detection),
+        Dimension::Detection => {
+            UeeToImiaTarget::Operational(ImiaCoverageDimension::Detection)
+        }
         Dimension::Classification => {
-            CrosswalkTarget::Operational(ImiaCoverageDimension::Classification)
+            UeeToImiaTarget::Operational(ImiaCoverageDimension::Classification)
         }
-        Dimension::Handling => CrosswalkTarget::Operational(ImiaCoverageDimension::Handling),
+        Dimension::Handling => UeeToImiaTarget::Operational(ImiaCoverageDimension::Handling),
         Dimension::Persistence => {
-            CrosswalkTarget::Operational(ImiaCoverageDimension::EvidencePersistence)
+            UeeToImiaTarget::Operational(ImiaCoverageDimension::EvidencePersistence)
         }
-        Dimension::Governance => CrosswalkTarget::Operational(ImiaCoverageDimension::Governance),
-        Dimension::Verification => CrosswalkTarget::VerificationGateOnly,
+        Dimension::Governance => {
+            UeeToImiaTarget::Operational(ImiaCoverageDimension::Governance)
+        }
+        Dimension::Verification => UeeToImiaTarget::VerificationGateOnly,
     }
 }
 
-pub fn imia_to_uee_dimension(dimension: ImiaCoverageDimension) -> CrosswalkTarget {
+pub fn imia_to_uee_dimension(dimension: ImiaCoverageDimension) -> ImiaToUeeTarget {
     match dimension {
-        ImiaCoverageDimension::Detection => {
-            CrosswalkTarget::Operational(ImiaCoverageDimension::Detection)
-        }
+        ImiaCoverageDimension::Detection => ImiaToUeeTarget::Operational(Dimension::Detection),
         ImiaCoverageDimension::Classification => {
-            CrosswalkTarget::Operational(ImiaCoverageDimension::Classification)
+            ImiaToUeeTarget::Operational(Dimension::Classification)
         }
-        ImiaCoverageDimension::Handling => {
-            CrosswalkTarget::Operational(ImiaCoverageDimension::Handling)
-        }
+        ImiaCoverageDimension::Handling => ImiaToUeeTarget::Operational(Dimension::Handling),
         ImiaCoverageDimension::EvidencePersistence => {
-            CrosswalkTarget::Operational(ImiaCoverageDimension::EvidencePersistence)
+            ImiaToUeeTarget::Operational(Dimension::Persistence)
         }
         ImiaCoverageDimension::Governance => {
-            CrosswalkTarget::Operational(ImiaCoverageDimension::Governance)
+            ImiaToUeeTarget::Operational(Dimension::Governance)
         }
-        ImiaCoverageDimension::Recovery => CrosswalkTarget::HostSpecific,
+        ImiaCoverageDimension::Recovery => ImiaToUeeTarget::HostSpecific,
     }
 }
 
@@ -643,15 +648,15 @@ mod tests {
     fn crosswalk_does_not_alias_verification_and_recovery() {
         assert_eq!(
             uee_to_imia_dimension(Dimension::Verification),
-            CrosswalkTarget::VerificationGateOnly
+            UeeToImiaTarget::VerificationGateOnly
         );
         assert_eq!(
             imia_to_uee_dimension(ImiaCoverageDimension::Recovery),
-            CrosswalkTarget::HostSpecific
+            ImiaToUeeTarget::HostSpecific
         );
         assert_eq!(
             uee_to_imia_dimension(Dimension::Persistence),
-            CrosswalkTarget::Operational(ImiaCoverageDimension::EvidencePersistence)
+            UeeToImiaTarget::Operational(ImiaCoverageDimension::EvidencePersistence)
         );
     }
 }
