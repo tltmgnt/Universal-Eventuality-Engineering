@@ -11,6 +11,7 @@
 - [x] Reserve E001–E160 in a versioned registry without inventing meanings.
 - [x] Enforce lifecycle metadata, unique identifiers, and complete namespace validation.
 - [x] Generate 960 initial NOT_ASSESSED obligations (160 × six dimensions).
+- [x] Publish the 160 × 6 assessment matrix.
 - [ ] Establish named taxonomy governance authority and review procedure.
 - [ ] Propose and approve definitions with evidence, ownership, rationale, and approval references.
 - [ ] Map approved eventualities to system boundaries and applicability profiles.
