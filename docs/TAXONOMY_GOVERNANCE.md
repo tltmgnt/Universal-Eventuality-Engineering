@@ -18,7 +18,7 @@ The current registry reserves 160 identifiers only. The identifiers are stable n
 | `proposed` | Definition submitted for review, not authoritative | Title, definition, owner, rationale |
 | `approved` | Definition accepted by the designated governance authority | Proposed fields plus approver and approval reference |
 | `deprecated` | Definition retained for history but no longer recommended | Definition, owner, rationale, retained approval provenance |
-| `superseded` | Definition replaced by another registry entry | Definition, owner, rationale, retained approval provenance, replacement ID |
+| `superseded` | Definition replaced by another registry entry | Definition, owner, rationale, retained approval provenance, replacement ID (`superseded_by`) |
 
 The executable validator checks structural lifecycle requirements. It does not authenticate a reviewer, decide whether a rationale is scientifically adequate, or grant an application permission to act. Those remain external governance responsibilities.
 
