@@ -533,6 +533,24 @@ mod tests {
     }
 
     #[test]
+    fn rejects_target_absence_state_until_prohibition_operator_exists() {
+        let observed = model("observed", vec![], vec![]);
+        let target = model("target", vec![element("forbidden", ElementState::Absent, false)], vec![]);
+        assert_eq!(analyze(&observed, &target), Err(ModelError::InvalidTargetState("forbidden".into())));
+    }
+
+    #[test]
+    fn rejects_duplicate_semantic_relationships() {
+        let a = element("a", ElementState::Present, false);
+        let b = element("b", ElementState::Present, false);
+        let edge = Relationship { id: "r1".into(), from: "a".into(), to: "b".into(), kind: "depends_on".into(), required: true, weight: 1.0 };
+        let mut duplicate = edge.clone();
+        duplicate.id = "r2".into();
+        let m = model("duplicate", vec![a,b], vec![edge, duplicate]);
+        assert!(matches!(m.validate(), Err(ModelError::DuplicateSemanticRelationship(_))));
+    }
+
+    #[test]
     fn hierarchy_path_is_preserved_on_gap() {
         let mut child = element("child", ElementState::Absent, false);
         child.parent_id = Some("root".into());
