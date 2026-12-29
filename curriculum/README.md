@@ -24,3 +24,12 @@ The curriculum is cumulative and failure-driven. A module is not complete merely
 ## Completion rule
 
 Every module records: scope, preconditions, implementation, failure modes, regression tests, adversarial tests, evidence commit, verification status, independent reproduction status, and residual risks.
+
+
+## Current taxonomy engineering cycle
+
+- **Work item:** canonical E001–E160 namespace registry and 960 assessment-obligation foundation.
+- **Implementation:** versioned registry, lifecycle validation, executable Rust validator, deterministic obligation generation, checked-in 160 × 6 matrix, and CI drift check.
+- **Negative cases:** duplicate identifiers, missing namespace slots, reserved entries carrying invented definitions, missing approval provenance, invalid supersession references, and supersession to a non-approved target.
+- **Status:** implementation committed to the feature branch; exact-head CI and independent reproduction pending. Module 02 is not complete because the 160 eventuality definitions have not undergone governed review and approval.
+- **Residual gaps:** authenticated reviewer identity, append-only change events, applicability profiles, and durable assessment evidence.
