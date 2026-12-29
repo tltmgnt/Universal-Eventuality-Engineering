@@ -12,9 +12,9 @@ pub const DIMENSIONS: [Dimension; 6] = [
     Dimension::Detection,
     Dimension::Classification,
     Dimension::Handling,
-    Dimension::Persistence,
+    Dimension::Evidence,
+    Dimension::Recovery,
     Dimension::Governance,
-    Dimension::Verification,
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
