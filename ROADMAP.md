@@ -7,7 +7,16 @@
 - [x] Add negative tests for missing/duplicate dimensions and unsupported verification.
 - [ ] Execute CI and record exact-head results.
 
-## Stage 0A — TGA-Ω reference engine (in progress)\n- [x] Add typed ten-dimension TGA-Ω model and comparison engine.\n- [x] Add recursive hierarchy validation and hierarchy paths.\n- [x] Preserve missing, unknown, contradictory, and unexpected outcomes distinctly.\n- [x] Add required relationship comparison and hard-constraint blocking.\n- [x] Publish formal specification, acceptance standard, and JSON report schema.\n- [ ] Execute exact-head CI and independent review.\n- [ ] Add domain adapters, target-absence constraints, and cross-subsystem propagation.\n\n## Stage 1 — Canonical taxonomy
+## Stage 0A — TGA-Ω reference engine (in progress)
+- [x] Add typed ten-dimension TGA-Ω model and comparison engine.
+- [x] Add recursive hierarchy validation and hierarchy paths.
+- [x] Preserve missing, unknown, contradictory, and unexpected outcomes distinctly.
+- [x] Add required relationship comparison and hard-constraint blocking.
+- [x] Publish formal specification, acceptance standard, and JSON report schema.
+- [ ] Execute exact-head CI and independent review.
+- [ ] Add domain adapters, target-absence constraints, and cross-subsystem propagation.
+
+## Stage 1 — Canonical taxonomy
 - [ ] Establish taxonomy governance and ownership.
 - [ ] Define canonical eventuality identifiers and precise definitions.
 - [ ] Map each eventuality to applicable system boundaries.
