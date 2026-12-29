@@ -13,6 +13,7 @@
       "type": "array",
       "minItems": 160,
       "maxItems": 160,
+      "uniqueItems": true,
       "items": {"$ref": "#/$defs/entry"}
     }
   },
@@ -53,12 +54,11 @@
         },
         {
           "if": {"properties": {"lifecycle": {"const": "deprecated"}}},
-          "then": {"required": ["title", "definition", "owner", "rationale"]}
+          "then": {"required": ["title", "definition", "owner", "rationale", "approved_by", "approval_reference"]}
         },
         {
           "if": {"properties": {"lifecycle": {"const": "superseded"}}},
-          "then": {"required": ["title", "definition", "owner", "rationale", "supersedes"],
-            "not": {"properties": {"supersedes": {"const": {"$data": "1/id"}}}}}
+          "then": {"required": ["title", "definition", "owner", "rationale", "approved_by", "approval_reference", "supersedes"]}
         }
       ]
     }
