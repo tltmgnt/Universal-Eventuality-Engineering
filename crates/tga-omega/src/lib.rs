@@ -375,6 +375,7 @@ pub fn analyze(observed: &SystemModel, target: &SystemModel) -> Result<AnalysisR
         let mut required_weight: f64 = requirements.iter().map(|e| e.weight).sum();
         if dimension == GapDimension::Structural {
             required_weight += target.relationships.iter().filter(|e| e.required).map(|e| e.weight).sum::<f64>();
+            required_weight += target.elements.iter().filter(|e| e.parent_id.is_some()).map(|e| e.weight).sum::<f64>();
         }
         let unresolved_weight: f64 = gaps.iter()
             .filter(|g| g.dimension == dimension && !matches!(g.kind, GapKind::Unexpected | GapKind::UnexpectedRelationship))
