@@ -249,12 +249,19 @@ fn gap_id(kind: GapKind, subject: &str) -> String {
 pub fn analyze(observed: &SystemModel, target: &SystemModel) -> Result<AnalysisReport, ModelError> {
     observed.validate()?;
     target.validate()?;
-    if let Some(element) = target.elements.iter().find(|e| e.state != ElementState::Present) {
+    if let Some(element) = target
+        .elements
+        .iter()
+        .find(|e| e.state != ElementState::Present)
+    {
         return Err(ModelError::InvalidTargetState(element.id.clone()));
     }
 
-    let observed_by_id: BTreeMap<&str, &Element> =
-        observed.elements.iter().map(|e| (e.id.as_str(), e)).collect();
+    let observed_by_id: BTreeMap<&str, &Element> = observed
+        .elements
+        .iter()
+        .map(|e| (e.id.as_str(), e))
+        .collect();
     let target_by_id: BTreeMap<&str, &Element> =
         target.elements.iter().map(|e| (e.id.as_str(), e)).collect();
 
@@ -267,7 +274,10 @@ pub fn analyze(observed: &SystemModel, target: &SystemModel) -> Result<AnalysisR
                 dimension: required.dimension,
                 kind: GapKind::Missing,
                 subject_id: required.id.clone(),
-                description: format!("Required target element is absent: {}", required.description),
+                description: format!(
+                    "Required target element is absent: {}",
+                    required.description
+                ),
                 weight: required.weight,
                 hard_constraint: required.hard_constraint,
                 hierarchy_path: path,
@@ -275,13 +285,31 @@ pub fn analyze(observed: &SystemModel, target: &SystemModel) -> Result<AnalysisR
             }),
             Some(actual) => {
                 let mismatch = if actual.dimension != required.dimension {
-                    Some((GapKind::Contradictory, format!("Element '{}' is classified as {:?}, but target requires {:?}", required.id, actual.dimension, required.dimension)))
+                    Some((
+                        GapKind::Contradictory,
+                        format!(
+                            "Element '{}' is classified as {:?}, but target requires {:?}",
+                            required.id, actual.dimension, required.dimension
+                        ),
+                    ))
                 } else {
                     match actual.state {
                         ElementState::Present => None,
-                        ElementState::Absent => Some((GapKind::Missing, format!("Target element '{}' is absent", required.id))),
-                        ElementState::Unknown => Some((GapKind::Unknown, format!("Target element '{}' is unknown", required.id))),
-                        ElementState::Contradictory => Some((GapKind::Contradictory, format!("Target element '{}' has contradictory observations", required.id))),
+                        ElementState::Absent => Some((
+                            GapKind::Missing,
+                            format!("Target element '{}' is absent", required.id),
+                        )),
+                        ElementState::Unknown => Some((
+                            GapKind::Unknown,
+                            format!("Target element '{}' is unknown", required.id),
+                        )),
+                        ElementState::Contradictory => Some((
+                            GapKind::Contradictory,
+                            format!(
+                                "Target element '{}' has contradictory observations",
+                                required.id
+                            ),
+                        )),
                     }
                 };
                 if let Some((kind, description)) = mismatch {
@@ -302,7 +330,10 @@ pub fn analyze(observed: &SystemModel, target: &SystemModel) -> Result<AnalysisR
                         dimension: GapDimension::Structural,
                         kind: GapKind::HierarchyMismatch,
                         subject_id: required.id.clone(),
-                        description: format!("Element '{}' has observed parent {:?}, expected {:?}", required.id, actual.parent_id, required.parent_id),
+                        description: format!(
+                            "Element '{}' has observed parent {:?}, expected {:?}",
+                            required.id, actual.parent_id, required.parent_id
+                        ),
                         weight: required.weight,
                         hard_constraint: required.hard_constraint,
                         hierarchy_path: path,
@@ -320,7 +351,10 @@ pub fn analyze(observed: &SystemModel, target: &SystemModel) -> Result<AnalysisR
                 dimension: actual.dimension,
                 kind: GapKind::Unexpected,
                 subject_id: actual.id.clone(),
-                description: format!("Observed element is not declared in target: {}", actual.description),
+                description: format!(
+                    "Observed element is not declared in target: {}",
+                    actual.description
+                ),
                 weight: actual.weight,
                 hard_constraint: false,
                 hierarchy_path: hierarchy_path(actual, &observed_by_id),
@@ -340,7 +374,10 @@ pub fn analyze(observed: &SystemModel, target: &SystemModel) -> Result<AnalysisR
                 dimension: GapDimension::Structural,
                 kind: GapKind::MissingRelationship,
                 subject_id: edge.id.clone(),
-                description: format!("Required relationship missing: {} -[{}]-> {}", edge.from, edge.kind, edge.to),
+                description: format!(
+                    "Required relationship missing: {} -[{}]-> {}",
+                    edge.from, edge.kind, edge.to
+                ),
                 weight: edge.weight,
                 hard_constraint: endpoint.hard_constraint,
                 hierarchy_path: hierarchy_path(endpoint, &target_by_id),
@@ -356,7 +393,10 @@ pub fn analyze(observed: &SystemModel, target: &SystemModel) -> Result<AnalysisR
                 dimension: GapDimension::Structural,
                 kind: GapKind::UnexpectedRelationship,
                 subject_id: edge.id.clone(),
-                description: format!("Observed relationship is not declared in target: {} -[{}]-> {}", edge.from, edge.kind, edge.to),
+                description: format!(
+                    "Observed relationship is not declared in target: {} -[{}]-> {}",
+                    edge.from, edge.kind, edge.to
+                ),
                 weight: 0.0,
                 hard_constraint: false,
                 hierarchy_path: hierarchy_path(endpoint, &observed_by_id),
@@ -370,15 +410,37 @@ pub fn analyze(observed: &SystemModel, target: &SystemModel) -> Result<AnalysisR
     let mut total_required = 0.0;
     let mut total_unresolved = 0.0;
     for dimension in DIMENSIONS {
-        let requirements: Vec<&Element> = target.elements.iter().filter(|e| e.dimension == dimension).collect();
+        let requirements: Vec<&Element> = target
+            .elements
+            .iter()
+            .filter(|e| e.dimension == dimension)
+            .collect();
         let mut required_weight: f64 = requirements.iter().map(|e| e.weight).sum();
         if dimension == GapDimension::Structural {
-            required_weight += target.relationships.iter().filter(|e| e.required).map(|e| e.weight).sum::<f64>();
-            required_weight += target.elements.iter().filter(|e| e.parent_id.is_some()).map(|e| e.weight).sum::<f64>();
+            required_weight += target
+                .relationships
+                .iter()
+                .filter(|e| e.required)
+                .map(|e| e.weight)
+                .sum::<f64>();
+            required_weight += target
+                .elements
+                .iter()
+                .filter(|e| e.parent_id.is_some())
+                .map(|e| e.weight)
+                .sum::<f64>();
         }
-        let unresolved_weight: f64 = gaps.iter()
-            .filter(|g| g.dimension == dimension && !matches!(g.kind, GapKind::Unexpected | GapKind::UnexpectedRelationship))
-            .map(|g| g.weight).sum();
+        let unresolved_weight: f64 = gaps
+            .iter()
+            .filter(|g| {
+                g.dimension == dimension
+                    && !matches!(
+                        g.kind,
+                        GapKind::Unexpected | GapKind::UnexpectedRelationship
+                    )
+            })
+            .map(|g| g.weight)
+            .sum();
         let relevant: Vec<&Gap> = gaps.iter().filter(|g| g.dimension == dimension).collect();
         total_required += required_weight;
         total_unresolved += unresolved_weight;
@@ -388,14 +450,34 @@ pub fn analyze(observed: &SystemModel, target: &SystemModel) -> Result<AnalysisR
             unresolved_weight,
             coverage: if required_weight > 0.0 {
                 Some((1.0 - unresolved_weight / required_weight).clamp(0.0, 1.0))
-            } else { None },
+            } else {
+                None
+            },
             gap_count: relevant.len(),
-            unknown_count: relevant.iter().filter(|g| g.kind == GapKind::Unknown).count(),
-            hard_gap_count: relevant.iter().filter(|g| g.hard_constraint && !matches!(g.kind, GapKind::Unexpected | GapKind::UnexpectedRelationship)).count(),
+            unknown_count: relevant
+                .iter()
+                .filter(|g| g.kind == GapKind::Unknown)
+                .count(),
+            hard_gap_count: relevant
+                .iter()
+                .filter(|g| {
+                    g.hard_constraint
+                        && !matches!(
+                            g.kind,
+                            GapKind::Unexpected | GapKind::UnexpectedRelationship
+                        )
+                })
+                .count(),
         });
     }
 
-    let hard_blocked = gaps.iter().any(|g| g.hard_constraint && !matches!(g.kind, GapKind::Unexpected | GapKind::UnexpectedRelationship));
+    let hard_blocked = gaps.iter().any(|g| {
+        g.hard_constraint
+            && !matches!(
+                g.kind,
+                GapKind::Unexpected | GapKind::UnexpectedRelationship
+            )
+    });
     let mut limitations = vec![
         "Coverage is computed from declared target elements and weights; it is not a probability.".to_string(),
         "Unknown and contradictory states remain unresolved; unmodeled eventualities cannot be ruled out.".to_string(),
@@ -412,7 +494,11 @@ pub fn analyze(observed: &SystemModel, target: &SystemModel) -> Result<AnalysisR
         target_revision: target.revision.clone(),
         gaps,
         dimensions,
-        normalized_gap: if total_required > 0.0 { Some((total_unresolved / total_required).clamp(0.0, 1.0)) } else { None },
+        normalized_gap: if total_required > 0.0 {
+            Some((total_unresolved / total_required).clamp(0.0, 1.0))
+        } else {
+            None
+        },
         hard_blocked,
         limitations,
     })
@@ -424,19 +510,33 @@ mod tests {
 
     fn element(id: &str, state: ElementState, hard: bool) -> Element {
         Element {
-            id: id.into(), dimension: GapDimension::Functional,
-            description: format!("element {id}"), parent_id: None, state,
-            weight: 1.0, hard_constraint: hard, evidence_refs: vec![],
+            id: id.into(),
+            dimension: GapDimension::Functional,
+            description: format!("element {id}"),
+            parent_id: None,
+            state,
+            weight: 1.0,
+            hard_constraint: hard,
+            evidence_refs: vec![],
         }
     }
     fn model(id: &str, elements: Vec<Element>, relationships: Vec<Relationship>) -> SystemModel {
-        SystemModel { model_id: id.into(), revision: "a".repeat(40), elements, relationships }
+        SystemModel {
+            model_id: id.into(),
+            revision: "a".repeat(40),
+            elements,
+            relationships,
+        }
     }
 
     #[test]
     fn detects_missing_required_element_and_hard_block() {
         let observed = model("observed", vec![], vec![]);
-        let target = model("target", vec![element("f1", ElementState::Present, true)], vec![]);
+        let target = model(
+            "target",
+            vec![element("f1", ElementState::Present, true)],
+            vec![],
+        );
         let report = analyze(&observed, &target).unwrap();
         assert_eq!(report.gaps[0].kind, GapKind::Missing);
         assert!(report.hard_blocked);
@@ -445,8 +545,16 @@ mod tests {
 
     #[test]
     fn unknown_is_not_treated_as_present_or_absent() {
-        let observed = model("observed", vec![element("f1", ElementState::Unknown, false)], vec![]);
-        let target = model("target", vec![element("f1", ElementState::Present, false)], vec![]);
+        let observed = model(
+            "observed",
+            vec![element("f1", ElementState::Unknown, false)],
+            vec![],
+        );
+        let target = model(
+            "target",
+            vec![element("f1", ElementState::Present, false)],
+            vec![],
+        );
         let report = analyze(&observed, &target).unwrap();
         assert_eq!(report.gaps[0].kind, GapKind::Unknown);
         assert_eq!(report.dimensions[1].unknown_count, 1);
@@ -454,8 +562,16 @@ mod tests {
 
     #[test]
     fn contradictory_state_remains_unresolved() {
-        let observed = model("observed", vec![element("f1", ElementState::Contradictory, false)], vec![]);
-        let target = model("target", vec![element("f1", ElementState::Present, false)], vec![]);
+        let observed = model(
+            "observed",
+            vec![element("f1", ElementState::Contradictory, false)],
+            vec![],
+        );
+        let target = model(
+            "target",
+            vec![element("f1", ElementState::Present, false)],
+            vec![],
+        );
         let report = analyze(&observed, &target).unwrap();
         assert_eq!(report.gaps[0].kind, GapKind::Contradictory);
         assert_eq!(report.normalized_gap, Some(1.0));
@@ -463,8 +579,16 @@ mod tests {
 
     #[test]
     fn unexpected_elements_are_reported_without_masking_target_coverage() {
-        let observed = model("observed", vec![element("extra", ElementState::Present, false)], vec![]);
-        let target = model("target", vec![element("required", ElementState::Present, false)], vec![]);
+        let observed = model(
+            "observed",
+            vec![element("extra", ElementState::Present, false)],
+            vec![],
+        );
+        let target = model(
+            "target",
+            vec![element("required", ElementState::Present, false)],
+            vec![],
+        );
         let report = analyze(&observed, &target).unwrap();
         assert!(report.gaps.iter().any(|g| g.kind == GapKind::Unexpected));
         assert_eq!(report.normalized_gap, Some(1.0));
@@ -472,12 +596,34 @@ mod tests {
 
     #[test]
     fn detects_missing_required_relationship() {
-        let observed = model("observed", vec![element("a", ElementState::Present, false), element("b", ElementState::Present, false)], vec![]);
-        let target = model("target", vec![element("a", ElementState::Present, false), element("b", ElementState::Present, false)], vec![
-            Relationship { id: "r1".into(), from: "a".into(), to: "b".into(), kind: "depends_on".into(), required: true, weight: 1.0 }
-        ]);
+        let observed = model(
+            "observed",
+            vec![
+                element("a", ElementState::Present, false),
+                element("b", ElementState::Present, false),
+            ],
+            vec![],
+        );
+        let target = model(
+            "target",
+            vec![
+                element("a", ElementState::Present, false),
+                element("b", ElementState::Present, false),
+            ],
+            vec![Relationship {
+                id: "r1".into(),
+                from: "a".into(),
+                to: "b".into(),
+                kind: "depends_on".into(),
+                required: true,
+                weight: 1.0,
+            }],
+        );
         let report = analyze(&observed, &target).unwrap();
-        assert!(report.gaps.iter().any(|g| g.kind == GapKind::MissingRelationship));
+        assert!(report
+            .gaps
+            .iter()
+            .any(|g| g.kind == GapKind::MissingRelationship));
     }
 
     #[test]
@@ -486,7 +632,7 @@ mod tests {
         let mut b = element("b", ElementState::Present, false);
         a.parent_id = Some("b".into());
         b.parent_id = Some("a".into());
-        let m = model("cycle", vec![a,b], vec![]);
+        let m = model("cycle", vec![a, b], vec![]);
         assert!(matches!(m.validate(), Err(ModelError::HierarchyCycle(_))));
     }
 
@@ -503,10 +649,17 @@ mod tests {
         let root = element("root", ElementState::Present, false);
         let mut target_child = element("child", ElementState::Present, false);
         target_child.parent_id = Some("root".into());
-        let observed = model("observed", vec![root.clone(), element("child", ElementState::Present, false)], vec![]);
+        let observed = model(
+            "observed",
+            vec![root.clone(), element("child", ElementState::Present, false)],
+            vec![],
+        );
         let target = model("target", vec![root, target_child], vec![]);
         let report = analyze(&observed, &target).unwrap();
-        assert!(report.gaps.iter().any(|g| g.kind == GapKind::HierarchyMismatch));
+        assert!(report
+            .gaps
+            .iter()
+            .any(|g| g.kind == GapKind::HierarchyMismatch));
     }
 
     #[test]
@@ -514,7 +667,11 @@ mod tests {
         let mut actual = element("f1", ElementState::Present, false);
         actual.dimension = GapDimension::Structural;
         let observed = model("observed", vec![actual], vec![]);
-        let target = model("target", vec![element("f1", ElementState::Present, false)], vec![]);
+        let target = model(
+            "target",
+            vec![element("f1", ElementState::Present, false)],
+            vec![],
+        );
         let report = analyze(&observed, &target).unwrap();
         assert_eq!(report.gaps[0].kind, GapKind::Contradictory);
         assert_eq!(report.normalized_gap, Some(1.0));
@@ -522,12 +679,35 @@ mod tests {
 
     #[test]
     fn required_edge_weight_is_included_in_structural_coverage() {
-        let observed = model("observed", vec![element("a", ElementState::Present, false), element("b", ElementState::Present, false)], vec![]);
-        let target = model("target", vec![element("a", ElementState::Present, false), element("b", ElementState::Present, false)], vec![
-            Relationship { id: "r1".into(), from: "a".into(), to: "b".into(), kind: "depends_on".into(), required: true, weight: 3.0 }
-        ]);
+        let observed = model(
+            "observed",
+            vec![
+                element("a", ElementState::Present, false),
+                element("b", ElementState::Present, false),
+            ],
+            vec![],
+        );
+        let target = model(
+            "target",
+            vec![
+                element("a", ElementState::Present, false),
+                element("b", ElementState::Present, false),
+            ],
+            vec![Relationship {
+                id: "r1".into(),
+                from: "a".into(),
+                to: "b".into(),
+                kind: "depends_on".into(),
+                required: true,
+                weight: 3.0,
+            }],
+        );
         let report = analyze(&observed, &target).unwrap();
-        let structural = report.dimensions.iter().find(|d| d.dimension == GapDimension::Structural).unwrap();
+        let structural = report
+            .dimensions
+            .iter()
+            .find(|d| d.dimension == GapDimension::Structural)
+            .unwrap();
         assert_eq!(structural.required_weight, 3.0);
         assert_eq!(structural.unresolved_weight, 3.0);
     }
@@ -535,19 +715,36 @@ mod tests {
     #[test]
     fn rejects_target_absence_state_until_prohibition_operator_exists() {
         let observed = model("observed", vec![], vec![]);
-        let target = model("target", vec![element("forbidden", ElementState::Absent, false)], vec![]);
-        assert_eq!(analyze(&observed, &target), Err(ModelError::InvalidTargetState("forbidden".into())));
+        let target = model(
+            "target",
+            vec![element("forbidden", ElementState::Absent, false)],
+            vec![],
+        );
+        assert_eq!(
+            analyze(&observed, &target),
+            Err(ModelError::InvalidTargetState("forbidden".into()))
+        );
     }
 
     #[test]
     fn rejects_duplicate_semantic_relationships() {
         let a = element("a", ElementState::Present, false);
         let b = element("b", ElementState::Present, false);
-        let edge = Relationship { id: "r1".into(), from: "a".into(), to: "b".into(), kind: "depends_on".into(), required: true, weight: 1.0 };
+        let edge = Relationship {
+            id: "r1".into(),
+            from: "a".into(),
+            to: "b".into(),
+            kind: "depends_on".into(),
+            required: true,
+            weight: 1.0,
+        };
         let mut duplicate = edge.clone();
         duplicate.id = "r2".into();
-        let m = model("duplicate", vec![a,b], vec![edge, duplicate]);
-        assert!(matches!(m.validate(), Err(ModelError::DuplicateSemanticRelationship(_))));
+        let m = model("duplicate", vec![a, b], vec![edge, duplicate]);
+        assert!(matches!(
+            m.validate(),
+            Err(ModelError::DuplicateSemanticRelationship(_))
+        ));
     }
 
     #[test]
