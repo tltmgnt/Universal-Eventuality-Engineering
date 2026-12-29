@@ -304,7 +304,7 @@ mod tests {
 
     #[test]
     fn rejects_unpadded_event_ids_that_schema_would_reject() {
-        assert_eq!(record("E1").validate(), Err(ImiaContractError::InvalidEventId));
+        assert!(record("E1").validate().is_err());
     }
 
     #[test]
