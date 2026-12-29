@@ -13,8 +13,7 @@ use thiserror::Error;
 pub const IMIA_REPOSITORY: &str =
     "https://github.com/tltmgnt/IMIA-Integrated-Multidisciplinary-Intelligence-Architecture";
 pub const CATALOG_PATH: &str = "research/p-vs-np/eventuality/EVENTUALITY_CATALOG.json";
-pub const REGISTRY_PATH: &str =
-    "research/p-vs-np/eventuality/UNIVERSAL_EVENTUALITY_REGISTRY.json";
+pub const REGISTRY_PATH: &str = "research/p-vs-np/eventuality/UNIVERSAL_EVENTUALITY_REGISTRY.json";
 pub const CATALOG_SCHEMA: &str = "imia.eventuality_catalog.v1";
 pub const REGISTRY_ID: &str = "imia.omega.universal_eventuality_registry";
 pub const EXPECTED_EVENT_COUNT: usize = 160;
@@ -64,9 +63,7 @@ pub enum CrosswalkTarget {
 /// IMIA Recovery remains host-specific and is not aliased to UEE Verification.
 pub fn uee_to_imia_dimension(dimension: Dimension) -> CrosswalkTarget {
     match dimension {
-        Dimension::Detection => {
-            CrosswalkTarget::Operational(ImiaCoverageDimension::Detection)
-        }
+        Dimension::Detection => CrosswalkTarget::Operational(ImiaCoverageDimension::Detection),
         Dimension::Classification => {
             CrosswalkTarget::Operational(ImiaCoverageDimension::Classification)
         }
@@ -74,9 +71,7 @@ pub fn uee_to_imia_dimension(dimension: Dimension) -> CrosswalkTarget {
         Dimension::Persistence => {
             CrosswalkTarget::Operational(ImiaCoverageDimension::EvidencePersistence)
         }
-        Dimension::Governance => {
-            CrosswalkTarget::Operational(ImiaCoverageDimension::Governance)
-        }
+        Dimension::Governance => CrosswalkTarget::Operational(ImiaCoverageDimension::Governance),
         Dimension::Verification => CrosswalkTarget::VerificationGateOnly,
     }
 }
@@ -271,10 +266,7 @@ fn valid_event_id(value: &str) -> bool {
     value
         .strip_prefix('E')
         .and_then(|number| number.parse::<usize>().ok())
-        .is_some_and(|number| {
-            (1..=EXPECTED_EVENT_COUNT).contains(&number)
-                && value == format!("E{number:03}")
-        })
+        .is_some_and(|number| (1..=EXPECTED_EVENT_COUNT).contains(&number) && value == format!("E{number:03}"))
 }
 
 fn unique_event_map<T>(
@@ -301,9 +293,7 @@ fn unique_event_map<T>(
     Ok(mapped)
 }
 
-fn validate_dependencies(
-    events: &BTreeMap<String, RegistryEvent>,
-) -> Result<(), InteropError> {
+fn validate_dependencies(events: &BTreeMap<String, RegistryEvent>) -> Result<(), InteropError> {
     for (event_id, event) in events {
         let upstream: BTreeSet<_> = event.dependencies.upstream_event_ids.iter().cloned().collect();
         let downstream: BTreeSet<_> = event.dependencies.downstream_event_ids.iter().cloned().collect();
@@ -320,9 +310,7 @@ fn validate_dependencies(
             }
         }
         match event.dependencies.status {
-            DependencyStatus::NotMapped
-                if !upstream.is_empty() || !downstream.is_empty() =>
-            {
+            DependencyStatus::NotMapped if !upstream.is_empty() || !downstream.is_empty() => {
                 return Err(InteropError::InvalidDependency(event_id.clone()));
             }
             DependencyStatus::Mapped if upstream.is_empty() && downstream.is_empty() => {
@@ -516,7 +504,10 @@ mod tests {
         let imported = import(&catalog, &registry).unwrap();
         assert_eq!(imported.events.len(), EXPECTED_EVENT_COUNT);
         assert_eq!(imported.events[0].event_id, "E001");
-        assert_eq!(imported.events[0].applicability, EventApplicability::Applicable);
+        assert_eq!(
+            imported.events[0].applicability,
+            EventApplicability::Applicable
+        );
         assert_eq!(imported.reference.source_commit, COMMIT);
         assert_eq!(imported.reference.catalog_sha256, digest(&catalog));
         assert_eq!(imported.reference.registry_sha256, digest(&registry));
@@ -604,7 +595,10 @@ mod tests {
             }
         });
         let imported = import(&catalog, &excluded).unwrap();
-        assert_eq!(imported.events[0].applicability, EventApplicability::NotApplicable);
+        assert_eq!(
+            imported.events[0].applicability,
+            EventApplicability::NotApplicable
+        );
         assert_eq!(imported.events.len(), EXPECTED_EVENT_COUNT);
     }
 
