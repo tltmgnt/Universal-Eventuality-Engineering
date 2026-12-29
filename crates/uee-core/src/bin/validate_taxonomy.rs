@@ -2,6 +2,7 @@ use std::env;
 use std::fmt::Write as _;
 use std::fs;
 use std::process::ExitCode;
+use std::path::Path;
 use uee_core::{TaxonomyRegistry, DIMENSIONS};
 
 fn render_matrix(registry: &TaxonomyRegistry) -> Result<String, String> {
@@ -77,7 +78,8 @@ fn main() -> ExitCode {
         }
     };
 
-    if let Some(matrix_path) = check_matrix_path {
+    let matrix_checked = check_matrix_path.is_some();
+    if let Some(matrix_path) = check_matrix_path.as_deref() {
         let expected = match render_matrix(&registry) {
             Ok(matrix) => matrix,
             Err(error) => {
@@ -85,7 +87,7 @@ fn main() -> ExitCode {
                 return ExitCode::FAILURE;
             }
         };
-        let actual = match fs::read_to_string(&matrix_path) {
+        let actual = match fs::read_to_string(Path::new(matrix_path)) {
             Ok(matrix) => matrix,
             Err(error) => {
                 eprintln!("cannot read assessment matrix: {error}");
@@ -104,7 +106,7 @@ fn main() -> ExitCode {
         registry.taxonomy_version,
         registry.entries.len(),
         obligations.len(),
-        check_matrix_path.is_some()
+        matrix_checked
     );
     ExitCode::SUCCESS
 }
