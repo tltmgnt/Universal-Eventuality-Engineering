@@ -28,7 +28,9 @@ A mapped test is not a verified control. A test's existence is not evidence that
 
 ## Current implementation
 
-- Rust workspace with a small assurance model and validation rules.
+- Rust workspace with the `uee-core` assurance model and the `tga-omega` analysis engine.
+- TGA-Ω typed ten-dimension gap analysis, recursive hierarchy validation, directed relationship comparison, uncertainty preservation, weighted reporting, and hard-constraint blocking.
+- Formal specification, 10/10 acceptance standard, and JSON report schema in `docs/` and `schemas/`.
 - Six independent coverage dimensions per eventuality.
 - Evidence records bound to an exact source commit and content digest.
 - Explicit status distinctions; no automatic promotion from mapping to verification.
