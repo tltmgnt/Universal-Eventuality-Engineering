@@ -24,21 +24,38 @@ jobs:
         run: cargo test --workspace
       - name: Validate canonical taxonomy registry
         run: cargo run -p uee-core --bin uee-validate-taxonomy -- taxonomy/registry.v1.json --check-matrix docs/EVENTUALITY_MASTER_MATRIX.md
-      - name: Validate taxonomy JSON Schema and registry instance
+      - name: Validate taxonomy and IMIA integration schemas
         run: |
           python -m pip install "jsonschema>=4,<5"
           python - <<'PY'
+          import copy
           import json
           from jsonschema import Draft202012Validator
 
-          with open("schemas/taxonomy-registry.schema.json", encoding="utf-8") as handle:
-              schema = json.load(handle)
-          with open("taxonomy/registry.v1.json", encoding="utf-8") as handle:
-              registry = json.load(handle)
-          Draft202012Validator.check_schema(schema)
-          Draft202012Validator(schema).validate(registry)
-          with open("schemas/eventuality.schema.json", encoding="utf-8") as handle:
-              Draft202012Validator.check_schema(json.load(handle))
+          def load(path):
+              with open(path, encoding="utf-8") as handle:
+                  return json.load(handle)
+
+          taxonomy_schema = load("schemas/taxonomy-registry.schema.json")
+          Draft202012Validator.check_schema(taxonomy_schema)
+          Draft202012Validator(taxonomy_schema).validate(load("taxonomy/registry.v1.json"))
+          Draft202012Validator.check_schema(load("schemas/eventuality.schema.json"))
+
+          imia_schema = load("schemas/imia-coverage-export.v1.schema.json")
+          Draft202012Validator.check_schema(imia_schema)
+          validator = Draft202012Validator(imia_schema)
+          fixture = load("fixtures/imia-coverage-export.v1.json")
+          validator.validate(fixture)
+
+          invalid_partial_exclusion = copy.deepcopy(fixture)
+          invalid_partial_exclusion["events"][1]["recovery"] = "NOT_TESTED"
+          assert list(validator.iter_errors(invalid_partial_exclusion)), "partial exclusion unexpectedly accepted"
+
+          invalid_pass = copy.deepcopy(fixture)
+          invalid_pass["events"][0].pop("tested_commit")
+          # The schema validates structure and applicability. Rust enforces the
+          # cross-field PASS provenance rule.
+          assert list(validator.iter_errors(invalid_pass)), "PASS without provenance unexpectedly accepted by schema"
           PY
       - name: Lint
         run: cargo clippy --workspace --all-targets -- -D warnings
