@@ -212,7 +212,7 @@ pub struct TaxonomyEntry {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub approval_reference: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub supersedes: Option<String>,
+    pub superseded_by: Option<String>,
 }
 
 /// Versioned registry for the controlled E001–E160 namespace.
@@ -261,7 +261,7 @@ impl TaxonomyEntry {
                 if descriptive_fields.iter().any(|field| field.is_some())
                     || self.approved_by.is_some()
                     || self.approval_reference.is_some()
-                    || self.supersedes.is_some()
+                    || self.superseded_by.is_some()
                 {
                     return Err(ValidationError::InvalidTaxonomyEntry);
                 }
@@ -270,7 +270,7 @@ impl TaxonomyEntry {
                 if descriptive_fields.iter().any(|field| !nonempty(field))
                     || self.approved_by.is_some()
                     || self.approval_reference.is_some()
-                    || self.supersedes.is_some()
+                    || self.superseded_by.is_some()
                 {
                     return Err(ValidationError::InvalidTaxonomyEntry);
                 }
@@ -279,7 +279,7 @@ impl TaxonomyEntry {
                 if descriptive_fields.iter().any(|field| !nonempty(field))
                     || !nonempty(&self.approved_by)
                     || !nonempty(&self.approval_reference)
-                    || self.supersedes.is_some()
+                    || self.superseded_by.is_some()
                 {
                     return Err(ValidationError::InvalidTaxonomyEntry);
                 }
@@ -291,7 +291,7 @@ impl TaxonomyEntry {
                     || !nonempty(&self.rationale)
                     || !nonempty(&self.approved_by)
                     || !nonempty(&self.approval_reference)
-                    || self.supersedes.is_some()
+                    || self.superseded_by.is_some()
                 {
                     return Err(ValidationError::InvalidTaxonomyEntry);
                 }
@@ -303,8 +303,8 @@ impl TaxonomyEntry {
                     || !nonempty(&self.rationale)
                     || !nonempty(&self.approved_by)
                     || !nonempty(&self.approval_reference)
-                    || !nonempty(&self.supersedes)
-                    || self.supersedes.as_deref() == Some(self.id.as_str())
+                    || !nonempty(&self.superseded_by)
+                    || self.superseded_by.as_deref() == Some(self.id.as_str())
                 {
                     return Err(ValidationError::InvalidTaxonomyEntry);
                 }
@@ -328,7 +328,7 @@ impl TaxonomyRegistry {
             }
         }
         for entry in &self.entries {
-            if let Some(target) = entry.supersedes.as_deref() {
+            if let Some(target) = entry.superseded_by.as_deref() {
                 let target_entry = self.entries.iter().find(|candidate| candidate.id == target);
                 if target == entry.id
                     || !matches!(
@@ -479,7 +479,7 @@ mod tests {
                     rationale: None,
                     approved_by: None,
                     approval_reference: None,
-                    supersedes: None,
+                    superseded_by: None,
                 })
                 .collect(),
         }
@@ -526,41 +526,60 @@ mod tests {
     #[test]
     fn approved_entry_requires_explicit_approval_provenance() {
         let mut registry = reserved_registry();
-        let entry = &mut registry.entries[0];
-        entry.lifecycle = TaxonomyLifecycle::Approved;
-        entry.title = Some("Reviewed event".into());
-        entry.definition = Some("A precisely bounded condition.".into());
-        entry.owner = Some("taxonomy-review-board".into());
-        entry.rationale = Some("Supported by reviewed source material.".into());
+        {
+            let entry = &mut registry.entries[0];
+            entry.lifecycle = TaxonomyLifecycle::Approved;
+            entry.title = Some("Reviewed event".into());
+            entry.definition = Some("A precisely bounded condition.".into());
+            entry.owner = Some("taxonomy-review-board".into());
+            entry.rationale = Some("Supported by reviewed source material.".into());
+        }
         assert_eq!(registry.validate(), Err(ValidationError::InvalidTaxonomyEntry));
-        entry.approved_by = Some("reviewer-role".into());
-        entry.approval_reference = Some("decision-record-001".into());
+        {
+            let entry = &mut registry.entries[0];
+            entry.approved_by = Some("reviewer-role".into());
+            entry.approval_reference = Some("decision-record-001".into());
+        }
         assert_eq!(registry.validate(), Ok(()));
     }
 
     #[test]
-    fn supersession_must_reference_an_existing_different_identifier() {
+    fn supersession_must_reference_an_existing_approved_replacement() {
         let mut registry = reserved_registry();
-        let entry = &mut registry.entries[1];
-        entry.lifecycle = TaxonomyLifecycle::Superseded;
-        entry.title = Some("Retired definition".into());
-        entry.definition = Some("A prior reviewed definition.".into());
-        entry.owner = Some("taxonomy-review-board".into());
-        entry.rationale = Some("Replaced after review.".into());
-        entry.approved_by = Some("reviewer-role".into());
-        entry.approval_reference = Some("decision-record-002".into());
-        entry.supersedes = Some("E999".into());
+        {
+            let entry = &mut registry.entries[1];
+            entry.lifecycle = TaxonomyLifecycle::Superseded;
+            entry.title = Some("Retired definition".into());
+            entry.definition = Some("A prior reviewed definition.".into());
+            entry.owner = Some("taxonomy-review-board".into());
+            entry.rationale = Some("Replaced after review.".into());
+            entry.approved_by = Some("reviewer-role".into());
+            entry.approval_reference = Some("decision-record-002".into());
+            entry.superseded_by = Some("E999".into());
+        }
         assert_eq!(registry.validate(), Err(ValidationError::InvalidSupersession));
-        entry.supersedes = Some("E001".into());
-        let target = &mut registry.entries[0];
-        target.lifecycle = TaxonomyLifecycle::Approved;
-        target.title = Some("Replacement definition".into());
-        target.definition = Some("The reviewed replacement.".into());
-        target.owner = Some("taxonomy-review-board".into());
-        target.rationale = Some("Approved after review.".into());
-        target.approved_by = Some("reviewer-role".into());
-        target.approval_reference = Some("decision-record-003".into());
+        registry.entries[1].superseded_by = Some("E001".into());
+        assert_eq!(registry.validate(), Err(ValidationError::InvalidSupersession));
+        {
+            let target = &mut registry.entries[0];
+            target.lifecycle = TaxonomyLifecycle::Approved;
+            target.title = Some("Replacement definition".into());
+            target.definition = Some("The reviewed replacement.".into());
+            target.owner = Some("taxonomy-review-board".into());
+            target.rationale = Some("Approved after review.".into());
+            target.approved_by = Some("reviewer-role".into());
+            target.approval_reference = Some("decision-record-003".into());
+        }
         assert_eq!(registry.validate(), Ok(()));
+    }
+
+    #[test]
+    fn generated_obligations_are_stably_sorted_by_identifier() {
+        let mut registry = reserved_registry();
+        registry.entries.reverse();
+        let obligations = registry.assessment_obligations().unwrap();
+        assert_eq!(obligations.first().unwrap().eventuality_id, "E001");
+        assert_eq!(obligations.last().unwrap().eventuality_id, "E160");
     }
 
 }
