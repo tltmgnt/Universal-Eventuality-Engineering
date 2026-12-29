@@ -754,11 +754,7 @@ mod tests {
         observed_child.parent_id = Some("root".into());
         let mut target_child = observed_child.clone();
         target_child.state = ElementState::Present;
-        let observed = model(
-            "observed",
-            vec![root.clone(), observed_child],
-            vec![],
-        );
+        let observed = model("observed", vec![root.clone(), observed_child], vec![]);
         let target = model("target", vec![root, target_child], vec![]);
         let report = analyze(&observed, &target).unwrap();
         assert_eq!(report.gaps[0].hierarchy_path, vec!["root", "child"]);
