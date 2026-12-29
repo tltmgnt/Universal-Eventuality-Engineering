@@ -105,6 +105,9 @@ impl ImiaEventCoverage {
             || self
                 .event_id
                 .strip_prefix('E')
+                .filter(|number| {
+                    number.len() == 3 && number.bytes().all(|byte| byte.is_ascii_digit())
+                })
                 .and_then(|number| number.parse::<u16>().ok())
                 .is_some_and(|number| (1..=160).contains(&number));
         if !valid_id {
@@ -297,6 +300,11 @@ mod tests {
             event.validate(),
             Err(ImiaContractError::InvalidTestedCommit)
         );
+    }
+
+    #[test]
+    fn rejects_unpadded_event_ids_that_schema_would_reject() {
+        assert_eq!(record("E1").validate(), Err(ImiaContractError::InvalidEventId));
     }
 
     #[test]

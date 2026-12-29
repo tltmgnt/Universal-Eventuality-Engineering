@@ -85,7 +85,8 @@
           "$ref": "#/$defs/status"
         },
         "exclusion_reason": {
-          "type": "string"
+          "type": "string",
+          "minLength": 1
         },
         "implementation_ref": {
           "type": "string"
