@@ -644,6 +644,30 @@ mod tests {
         assert_eq!(imported.events.len(), EXPECTED_EVENT_COUNT);
     }
 
+
+    #[test]
+    fn five_operational_dimensions_round_trip_without_positional_aliasing() {
+        for (uee, imia) in [
+            (Dimension::Detection, ImiaCoverageDimension::Detection),
+            (Dimension::Classification, ImiaCoverageDimension::Classification),
+            (Dimension::Handling, ImiaCoverageDimension::Handling),
+            (
+                Dimension::Persistence,
+                ImiaCoverageDimension::EvidencePersistence,
+            ),
+            (Dimension::Governance, ImiaCoverageDimension::Governance),
+        ] {
+            assert_eq!(
+                uee_to_imia_dimension(uee),
+                UeeToImiaTarget::Operational(imia)
+            );
+            assert_eq!(
+                imia_to_uee_dimension(imia),
+                ImiaToUeeTarget::Operational(uee)
+            );
+        }
+    }
+
     #[test]
     fn crosswalk_does_not_alias_verification_and_recovery() {
         assert_eq!(
