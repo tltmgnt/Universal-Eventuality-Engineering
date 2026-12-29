@@ -22,5 +22,7 @@ jobs:
         run: cargo fmt --all -- --check
       - name: Test
         run: cargo test --workspace
+      - name: Validate canonical taxonomy registry
+        run: cargo run -p uee-core --bin uee-validate-taxonomy -- taxonomy/registry.v1.json
       - name: Lint
         run: cargo clippy --workspace --all-targets -- -D warnings
