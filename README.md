@@ -67,7 +67,7 @@ The registry reserves E001–E160 without inventing definitions. Each ID produce
 
 ## Roadmap
 
-See [ROADMAP.md](ROADMAP.md), [ARCHITECTURE.md](docs/ARCHITECTURE.md), and [CONTRIBUTING.md](CONTRIBUTING.md).
+See [ROADMAP.md](ROADMAP.md), [ARCHITECTURE.md](docs/ARCHITECTURE.md), [TAXONOMY_GOVERNANCE.md](docs/TAXONOMY_GOVERNANCE.md), and [EVENTUALITY_MASTER_MATRIX.md](docs/EVENTUALITY_MASTER_MATRIX.md).
 
 ## License
 
