@@ -214,7 +214,10 @@ mod tests {
     fn unknown_schema_versions_fail_closed() {
         let mut event = empty_event();
         event.schema_version = "2.0.0".into();
-        assert_eq!(event.validate(), Err(ValidationError::UnsupportedSchemaVersion));
+        assert_eq!(
+            event.validate(),
+            Err(ValidationError::UnsupportedSchemaVersion)
+        );
     }
 
     #[test]
@@ -257,7 +260,10 @@ mod tests {
         let mut evidence = passing_evidence();
         evidence.outcome = EvidenceOutcome::Fail;
         event.assessments[0].evidence.push(evidence);
-        assert_eq!(event.validate(), Err(ValidationError::VerifiedWithoutEvidence));
+        assert_eq!(
+            event.validate(),
+            Err(ValidationError::VerifiedWithoutEvidence)
+        );
     }
 
     #[test]
