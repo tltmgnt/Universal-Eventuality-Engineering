@@ -28,12 +28,60 @@ A mapped test is not a verified control. A test's existence is not evidence that
 
 ## Current implementation
 
-- Rust workspace with a small assurance model and validation rules.
+- Rust workspace with the `uee-core` assurance model and the `tga-omega` analysis engine.
+- TGA-Ω typed ten-dimension gap analysis, recursive hierarchy validation, directed relationship comparison, uncertainty preservation, weighted reporting, and hard-constraint blocking.
+- Formal specification, 10/10 acceptance standard, and JSON report schema in `docs/` and `schemas/`.
 - Six independent coverage dimensions per eventuality.
 - Evidence records bound to an exact source commit and content digest.
 - Explicit status distinctions; no automatic promotion from mapping to verification.
 - Lean specification sketch for core evidence and status invariants.
 - CI workflow for Rust tests and formatting.
+
+## TGA-Ω usage
+
+Add `tga-omega` as a workspace dependency, then construct an observed model and a target model:
+
+```rust
+use tga_omega::{analyze, Element, ElementState, GapDimension, SystemModel};
+
+let observed = SystemModel {
+    model_id: "service".into(),
+    revision: "observed-revision".into(),
+    elements: vec![Element {
+        id: "authentication".into(),
+        dimension: GapDimension::Functional,
+        description: "Authentication capability".into(),
+        parent_id: None,
+        state: ElementState::Unknown,
+        weight: 1.0,
+        hard_constraint: true,
+        evidence_refs: vec![],
+    }],
+    relationships: vec![],
+};
+
+let target = SystemModel {
+    model_id: "service-target".into(),
+    revision: "target-revision".into(),
+    elements: vec![Element {
+        id: "authentication".into(),
+        dimension: GapDimension::Functional,
+        description: "Authentication capability".into(),
+        parent_id: None,
+        state: ElementState::Present,
+        weight: 1.0,
+        hard_constraint: true,
+        evidence_refs: vec![],
+    }],
+    relationships: vec![],
+};
+
+let report = analyze(&observed, &target)?;
+assert!(report.hard_blocked);
+# Ok::<(), tga_omega::ModelError>(())
+```
+
+The example deliberately produces an unresolved hard gap because the observed state is unknown. See the [formal specification](docs/TGA_OMEGA_FORMAL_SPEC_V1.md) for comparison and scoring semantics.
 
 ## Quick start
 
@@ -56,6 +104,7 @@ The initial implementation deliberately does **not** pre-populate E001–E160 wi
 | Area | Status |
 |---|---|
 | Rust assurance model | Initial implementation |
+| TGA-Ω analysis engine | Initial implementation; independent validation pending |
 | Unit tests | Authored; CI execution pending |
 | E001–E160 taxonomy | Not yet established in this repository |
 | External application adapters | Not implemented |
@@ -65,7 +114,7 @@ The initial implementation deliberately does **not** pre-populate E001–E160 wi
 
 ## Roadmap
 
-See [ROADMAP.md](ROADMAP.md), [ARCHITECTURE.md](docs/ARCHITECTURE.md), and [CONTRIBUTING.md](CONTRIBUTING.md).
+See [ROADMAP.md](ROADMAP.md), [ARCHITECTURE.md](docs/ARCHITECTURE.md), [TGA-Ω Formal Specification](docs/TGA_OMEGA_FORMAL_SPEC_V1.md), [TGA-Ω Acceptance Standard](docs/TGA_OMEGA_ACCEPTANCE_STANDARD_V1.md), and [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

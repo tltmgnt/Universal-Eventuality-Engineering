@@ -240,7 +240,10 @@ mod tests {
         let mut evidence = passing_evidence();
         evidence.outcome = EvidenceOutcome::Fail;
         event.assessments[0].evidence.push(evidence);
-        assert_eq!(event.validate(), Err(ValidationError::VerifiedWithoutEvidence));
+        assert_eq!(
+            event.validate(),
+            Err(ValidationError::VerifiedWithoutEvidence)
+        );
     }
 
     #[test]
