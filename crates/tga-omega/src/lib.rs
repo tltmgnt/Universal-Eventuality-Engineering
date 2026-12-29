@@ -60,7 +60,7 @@ pub struct Element {
     pub evidence_refs: Vec<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Relationship {
     pub id: String,
     pub from: String,
@@ -363,7 +363,7 @@ pub fn analyze(observed: &SystemModel, target: &SystemModel) -> Result<AnalysisR
         }
     }
 
-    let edge_key = |e: &Relationship| (e.from.as_str(), e.to.as_str(), e.kind.as_str());
+    let edge_key = |e: &Relationship| (e.from.clone(), e.to.clone(), e.kind.clone());
     let observed_edges: BTreeSet<_> = observed.relationships.iter().map(edge_key).collect();
     let target_edges: BTreeSet<_> = target.relationships.iter().map(edge_key).collect();
     for edge in &target.relationships {
