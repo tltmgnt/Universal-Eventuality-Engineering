@@ -5,8 +5,8 @@ The curriculum is cumulative and failure-driven. A module is not complete merely
 | Module | Subject | Completion evidence |
 |---|---|---|
 | 01 | UEE foundations and assurance boundaries | Architecture review |
-| 02 | Universal eventuality taxonomy | Approved versioned taxonomy |
-| 03 | Six-dimensional coverage model | Schema and validator tests |
+| 02 | Universal eventuality taxonomy | Versioned registry, lifecycle validation, 960 generated obligations; definitions still require governed approval |
+| 03 | Six-dimensional coverage model (Detection, Classification, Handling, Evidence, Recovery, Governance) | Schema and validator tests |
 | 04 | Evidence identity and provenance | Digest and commit-binding tests |
 | 05 | Append-only event records | Replay and tamper tests |
 | 06 | Durable snapshots and recovery | Crash-injection evidence |
