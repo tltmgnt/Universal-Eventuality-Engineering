@@ -65,15 +65,15 @@ For each target element \(v^*\):
 - observed Absent produces Missing;
 - observed Unknown produces Unknown;
 - observed Contradictory produces Contradictory;
-- observed Present closes that element requirement in this model.
+- observed Present closes that element requirement only when its dimension classification and parent relationship also match the target.
 
 For each observed element absent from the target, report Unexpected. Unexpected elements do not reduce target coverage; they remain visible for review.
 
-Required relationships are matched by the semantic triple (source ID, destination ID, relationship type), not by arbitrary relationship IDs. A required target relationship without a matching observed relationship produces MissingRelationship. Duplicate semantic relationships are invalid input.
+Required relationships are matched by the semantic triple (source ID, destination ID, relationship type), not by arbitrary relationship IDs. A required target relationship without a matching observed relationship produces MissingRelationship. Duplicate semantic relationships are invalid input. An observed/target dimension classification mismatch produces Contradictory. Required relationships inherit the hard-constraint flag of their source element in v1.0.
 
 ## 5. Recursive topology
 
-Parent links define a hierarchy. Every parent must exist and the parent relation must be acyclic. Each reported element gap includes a root-to-element hierarchy path.
+Parent links define a hierarchy. Every parent must exist and the parent relation must be acyclic. Each reported element gap includes a root-to-element hierarchy path. When an observed element's parent differs from the target parent, emit HierarchyMismatch in the structural dimension. A target child with a parent contributes an additional structural requirement weight equal to that child's weight.
 
 Cross-subsystem dependencies are represented by directed relationships and are reported when required edges are missing. v1.0 does not compute transitive causal propagation, graph centrality, strongly connected component risk, or automatic dependency impact. Those are future extensions and must not be implied by the current report.
 
