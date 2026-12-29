@@ -139,6 +139,8 @@ pub enum ModelError {
     InvalidOrDuplicateElement(String),
     #[error("element description must be non-empty: {0}")]
     EmptyDescription(String),
+    #[error("target elements must declare the required state as present: {0}")]
+    InvalidTargetState(String),
     #[error("element weight must be finite and non-negative: {0}")]
     InvalidWeight(String),
     #[error("parent element does not exist: {0}")]
@@ -247,6 +249,9 @@ fn gap_id(kind: GapKind, subject: &str) -> String {
 pub fn analyze(observed: &SystemModel, target: &SystemModel) -> Result<AnalysisReport, ModelError> {
     observed.validate()?;
     target.validate()?;
+    if let Some(element) = target.elements.iter().find(|e| e.state != ElementState::Present) {
+        return Err(ModelError::InvalidTargetState(element.id.clone()));
+    }
 
     let observed_by_id: BTreeMap<&str, &Element> =
         observed.elements.iter().map(|e| (e.id.as_str(), e)).collect();
