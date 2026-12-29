@@ -449,4 +449,93 @@ mod tests {
         assert_eq!(evidence.sha256.len(), 64);
         assert!(evidence.sha256.bytes().all(|b| b.is_ascii_hexdigit()));
     }
+
+    fn reserved_registry() -> TaxonomyRegistry {
+        TaxonomyRegistry {
+            schema_version: "1.0.0".into(),
+            taxonomy_version: "0.1.0-reserved".into(),
+            entries: (1..=CANONICAL_EVENTUALITY_COUNT)
+                .map(|number| TaxonomyEntry {
+                    id: format!("E{number:03}"),
+                    lifecycle: TaxonomyLifecycle::Reserved,
+                    title: None,
+                    definition: None,
+                    owner: None,
+                    rationale: None,
+                    approved_by: None,
+                    approval_reference: None,
+                    supersedes: None,
+                })
+                .collect(),
+        }
+    }
+
+    #[test]
+    fn complete_reserved_registry_generates_960_unassessed_obligations() {
+        let registry = reserved_registry();
+        let obligations = registry.assessment_obligations().unwrap();
+
+        assert_eq!(obligations.len(), CANONICAL_OBLIGATION_COUNT);
+        assert!(obligations.iter().all(|item| item.status == CoverageStatus::NotAssessed));
+        assert_eq!(
+            obligations.iter().filter(|item| item.eventuality_id == "E001").count(),
+            DIMENSIONS.len()
+        );
+        assert_eq!(
+            obligations.iter().filter(|item| item.eventuality_id == "E160").count(),
+            DIMENSIONS.len()
+        );
+    }
+
+    #[test]
+    fn registry_rejects_duplicate_identifier() {
+        let mut registry = reserved_registry();
+        registry.entries[1].id = "E001".into();
+        assert_eq!(registry.validate(), Err(ValidationError::DuplicateDimension));
+    }
+
+    #[test]
+    fn registry_rejects_missing_identifier() {
+        let mut registry = reserved_registry();
+        registry.entries.pop();
+        assert_eq!(registry.validate_complete(), Err(ValidationError::IncompleteTaxonomy));
+    }
+
+    #[test]
+    fn reserved_entry_cannot_smuggle_unreviewed_definition() {
+        let mut registry = reserved_registry();
+        registry.entries[0].title = Some("Unapproved definition".into());
+        assert_eq!(registry.validate(), Err(ValidationError::InvalidTaxonomyEntry));
+    }
+
+    #[test]
+    fn approved_entry_requires_explicit_approval_provenance() {
+        let mut registry = reserved_registry();
+        let entry = &mut registry.entries[0];
+        entry.lifecycle = TaxonomyLifecycle::Approved;
+        entry.title = Some("Reviewed event".into());
+        entry.definition = Some("A precisely bounded condition.".into());
+        entry.owner = Some("taxonomy-review-board".into());
+        entry.rationale = Some("Supported by reviewed source material.".into());
+        assert_eq!(registry.validate(), Err(ValidationError::InvalidTaxonomyEntry));
+        entry.approved_by = Some("reviewer-role".into());
+        entry.approval_reference = Some("decision-record-001".into());
+        assert_eq!(registry.validate(), Ok(()));
+    }
+
+    #[test]
+    fn supersession_must_reference_an_existing_different_identifier() {
+        let mut registry = reserved_registry();
+        let entry = &mut registry.entries[1];
+        entry.lifecycle = TaxonomyLifecycle::Superseded;
+        entry.title = Some("Retired definition".into());
+        entry.definition = Some("A prior reviewed definition.".into());
+        entry.owner = Some("taxonomy-review-board".into());
+        entry.rationale = Some("Replaced after review.".into());
+        entry.supersedes = Some("E999".into());
+        assert_eq!(registry.validate(), Err(ValidationError::InvalidSupersession));
+        entry.supersedes = Some("E001".into());
+        assert_eq!(registry.validate(), Ok(()));
+    }
+
 }
