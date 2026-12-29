@@ -102,7 +102,9 @@ impl ImiaEventCoverage {
 
     fn validate(&self) -> Result<(), ImiaContractError> {
         let valid_id = self.event_id == "UNCLASSIFIED"
-            || self.event_id.strip_prefix('E')
+            || self
+                .event_id
+                .strip_prefix('E')
                 .and_then(|number| number.parse::<u16>().ok())
                 .is_some_and(|number| (1..=160).contains(&number));
         if !valid_id {
@@ -111,8 +113,15 @@ impl ImiaEventCoverage {
 
         let statuses = self.statuses();
         if !self.applicable {
-            if statuses.iter().any(|status| *status != ImiaCoverageStatus::NotApplicable)
-                || self.exclusion_reason.as_deref().unwrap_or("").trim().is_empty()
+            if statuses
+                .iter()
+                .any(|status| *status != ImiaCoverageStatus::NotApplicable)
+                || self
+                    .exclusion_reason
+                    .as_deref()
+                    .unwrap_or("")
+                    .trim()
+                    .is_empty()
             {
                 return Err(ImiaContractError::InvalidExclusion);
             }
@@ -121,9 +130,17 @@ impl ImiaEventCoverage {
         }
 
         if self.requires_digest_backed_evidence() {
-            if self.implementation_ref.as_deref().unwrap_or("").trim().is_empty()
+            if self
+                .implementation_ref
+                .as_deref()
+                .unwrap_or("")
+                .trim()
+                .is_empty()
                 || self.test_ref.as_deref().unwrap_or("").trim().is_empty()
-                || self.tested_commit.as_deref().map_or(true, |sha| !is_full_sha(sha))
+                || self
+                    .tested_commit
+                    .as_deref()
+                    .map_or(true, |sha| !is_full_sha(sha))
             {
                 return Err(ImiaContractError::PassWithoutProvenance);
             }
@@ -160,17 +177,24 @@ impl ImiaCoverageBundle {
     /// Count source-reported PASS dimensions. This is deliberately not a count
     /// of UEE Verified dimensions; digest-backed evidence validation is separate.
     pub fn host_reported_pass_dimensions(&self) -> usize {
-        self.events.iter()
+        self.events
+            .iter()
             .flat_map(ImiaEventCoverage::statuses)
             .filter(|status| *status == ImiaCoverageStatus::Pass)
             .count()
     }
 
     pub fn pass_dimensions_pending_digest_evidence(&self) -> usize {
-        self.events.iter()
+        self.events
+            .iter()
             .filter(|event| event.requires_digest_backed_evidence())
-            .map(|event| event.statuses().iter()
-                .filter(|status| **status == ImiaCoverageStatus::Pass).count())
+            .map(|event| {
+                event
+                    .statuses()
+                    .iter()
+                    .filter(|status| **status == ImiaCoverageStatus::Pass)
+                    .count()
+            })
             .sum()
     }
 }
@@ -200,7 +224,8 @@ mod tests {
         ImiaCoverageBundle {
             schema_version: IMIA_COVERAGE_SCHEMA_VERSION.into(),
             taxonomy_version: "imia-eventualities-v1".into(),
-            source_repository: "tltmgnt/IMIA-Integrated-Multidisciplinary-Intelligence-Architecture".into(),
+            source_repository:
+                "tltmgnt/IMIA-Integrated-Multidisciplinary-Intelligence-Architecture".into(),
             source_commit: "f".repeat(40),
             events,
         }
@@ -226,7 +251,10 @@ mod tests {
     fn rejects_exclusion_without_reason_or_with_mixed_statuses() {
         let mut excluded = record("E001");
         excluded.applicable = false;
-        assert_eq!(excluded.validate(), Err(ImiaContractError::InvalidExclusion));
+        assert_eq!(
+            excluded.validate(),
+            Err(ImiaContractError::InvalidExclusion)
+        );
 
         excluded.detection = ImiaCoverageStatus::NotApplicable;
         excluded.classification = ImiaCoverageStatus::NotApplicable;
@@ -249,7 +277,10 @@ mod tests {
     fn source_pass_requires_refs_and_exact_tested_commit() {
         let mut event = record("E001");
         event.detection = ImiaCoverageStatus::Pass;
-        assert_eq!(event.validate(), Err(ImiaContractError::PassWithoutProvenance));
+        assert_eq!(
+            event.validate(),
+            Err(ImiaContractError::PassWithoutProvenance)
+        );
 
         event.implementation_ref = Some("src/assurance.rs".into());
         event.test_ref = Some("coverage::pass_case".into());
@@ -262,7 +293,10 @@ mod tests {
     fn rejects_malformed_tested_commit() {
         let mut event = record("E001");
         event.tested_commit = Some("main".into());
-        assert_eq!(event.validate(), Err(ImiaContractError::InvalidTestedCommit));
+        assert_eq!(
+            event.validate(),
+            Err(ImiaContractError::InvalidTestedCommit)
+        );
     }
 
     #[test]
@@ -277,10 +311,16 @@ mod tests {
     fn rejects_unknown_schema_version_and_bad_source_commit() {
         let mut value = bundle(vec![]);
         value.schema_version = "2.0.0".into();
-        assert_eq!(value.validate(), Err(ImiaContractError::UnsupportedSchemaVersion));
+        assert_eq!(
+            value.validate(),
+            Err(ImiaContractError::UnsupportedSchemaVersion)
+        );
         value.schema_version = IMIA_COVERAGE_SCHEMA_VERSION.into();
         value.source_commit = "short".into();
-        assert_eq!(value.validate(), Err(ImiaContractError::InvalidSourceCommit));
+        assert_eq!(
+            value.validate(),
+            Err(ImiaContractError::InvalidSourceCommit)
+        );
     }
 
     #[test]
