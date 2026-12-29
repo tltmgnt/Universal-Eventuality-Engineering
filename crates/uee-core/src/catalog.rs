@@ -266,7 +266,9 @@ fn valid_event_id(value: &str) -> bool {
     value
         .strip_prefix('E')
         .and_then(|number| number.parse::<usize>().ok())
-        .is_some_and(|number| (1..=EXPECTED_EVENT_COUNT).contains(&number) && value == format!("E{number:03}"))
+        .is_some_and(|number| {
+            (1..=EXPECTED_EVENT_COUNT).contains(&number) && value == format!("E{number:03}")
+        })
 }
 
 fn unique_event_map<T>(
@@ -295,8 +297,18 @@ fn unique_event_map<T>(
 
 fn validate_dependencies(events: &BTreeMap<String, RegistryEvent>) -> Result<(), InteropError> {
     for (event_id, event) in events {
-        let upstream: BTreeSet<_> = event.dependencies.upstream_event_ids.iter().cloned().collect();
-        let downstream: BTreeSet<_> = event.dependencies.downstream_event_ids.iter().cloned().collect();
+        let upstream: BTreeSet<_> = event
+            .dependencies
+            .upstream_event_ids
+            .iter()
+            .cloned()
+            .collect();
+        let downstream: BTreeSet<_> = event
+            .dependencies
+            .downstream_event_ids
+            .iter()
+            .cloned()
+            .collect();
         if upstream.len() != event.dependencies.upstream_event_ids.len()
             || downstream.len() != event.dependencies.downstream_event_ids.len()
             || upstream.contains(event_id)
