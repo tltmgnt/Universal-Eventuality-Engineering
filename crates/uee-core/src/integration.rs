@@ -235,6 +235,15 @@ mod tests {
     }
 
     #[test]
+    fn imports_shared_fixture_emitted_by_imia_exporter() {
+        let payload = include_str!("../../../fixtures/imia-coverage-export.v1.json");
+        let imported: ImiaCoverageBundle = serde_json::from_str(payload).unwrap();
+        assert_eq!(imported.validate(), Ok(()));
+        assert_eq!(imported.host_reported_pass_dimensions(), 1);
+        assert_eq!(imported.pass_dimensions_pending_digest_evidence(), 1);
+    }
+
+    #[test]
     fn imports_applicable_and_explicitly_excluded_events() {
         let applicable = record("E001");
         let mut excluded = record("E002");
