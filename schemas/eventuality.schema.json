@@ -1,11 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/tltmgnt/Universal-Eventuality-Engineering/blob/main/schemas/eventuality.schema.json",
-  "title": "UEE Eventuality Assessment",
+  "title": "UEE Eventuality Assessment v1",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "title", "assessments"],
+  "required": ["schema_version", "id", "title", "assessments"],
   "properties": {
+    "schema_version": { "const": "1.0.0" },
     "id": { "type": "string", "pattern": "^E[0-9]{3}$" },
     "title": { "type": "string", "minLength": 1 },
     "assessments": {
@@ -15,6 +16,14 @@
       "items": { "$ref": "#/$defs/assessment" }
     }
   },
+  "allOf": [
+    { "properties": { "assessments": { "contains": { "properties": { "dimension": { "const": "detection" } }, "required": ["dimension"] }, "minContains": 1, "maxContains": 1 } } },
+    { "properties": { "assessments": { "contains": { "properties": { "dimension": { "const": "classification" } }, "required": ["dimension"] }, "minContains": 1, "maxContains": 1 } } },
+    { "properties": { "assessments": { "contains": { "properties": { "dimension": { "const": "handling" } }, "required": ["dimension"] }, "minContains": 1, "maxContains": 1 } } },
+    { "properties": { "assessments": { "contains": { "properties": { "dimension": { "const": "persistence" } }, "required": ["dimension"] }, "minContains": 1, "maxContains": 1 } } },
+    { "properties": { "assessments": { "contains": { "properties": { "dimension": { "const": "governance" } }, "required": ["dimension"] }, "minContains": 1, "maxContains": 1 } } },
+    { "properties": { "assessments": { "contains": { "properties": { "dimension": { "const": "verification" } }, "required": ["dimension"] }, "minContains": 1, "maxContains": 1 } } }
+  ],
   "$defs": {
     "assessment": {
       "type": "object",
