@@ -8,6 +8,8 @@ use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
 use thiserror::Error;
 
+pub const SCHEMA_VERSION: &str = "1.0.0";
+
 pub const DIMENSIONS: [Dimension; 6] = [
     Dimension::Detection,
     Dimension::Classification,
@@ -68,6 +70,8 @@ pub struct DimensionAssessment {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Eventuality {
+    /// Explicit schema contract version; unknown versions fail validation.
+    pub schema_version: String,
     /// Stable identifier, e.g. E001. Identifier syntax is validated, taxonomy
     /// meaning and ownership are maintained by the adopting program.
     pub id: String,
@@ -77,6 +81,8 @@ pub struct Eventuality {
 
 #[derive(Debug, Error, PartialEq, Eq)]
 pub enum ValidationError {
+    #[error("unsupported eventuality schema version")]
+    UnsupportedSchemaVersion,
     #[error("eventuality identifier must match E followed by three digits")]
     InvalidId,
     #[error("eventuality title must not be empty")]
@@ -133,6 +139,9 @@ impl Evidence {
 
 impl Eventuality {
     pub fn validate(&self) -> Result<(), ValidationError> {
+        if self.schema_version != SCHEMA_VERSION {
+            return Err(ValidationError::UnsupportedSchemaVersion);
+        }
         let bytes = self.id.as_bytes();
         if bytes.len() != 4 || bytes[0] != b'E' || !bytes[1..].iter().all(u8::is_ascii_digit) {
             return Err(ValidationError::InvalidId);
@@ -178,6 +187,7 @@ mod tests {
 
     fn empty_event() -> Eventuality {
         Eventuality {
+            schema_version: SCHEMA_VERSION.into(),
             id: "E001".into(),
             title: "Example interruption".into(),
             assessments: DIMENSIONS
@@ -198,6 +208,16 @@ mod tests {
             b"test passed",
             EvidenceOutcome::Pass,
         )
+    }
+
+    #[test]
+    fn unknown_schema_versions_fail_closed() {
+        let mut event = empty_event();
+        event.schema_version = "2.0.0".into();
+        assert_eq!(
+            event.validate(),
+            Err(ValidationError::UnsupportedSchemaVersion)
+        );
     }
 
     #[test]
@@ -240,7 +260,10 @@ mod tests {
         let mut evidence = passing_evidence();
         evidence.outcome = EvidenceOutcome::Fail;
         event.assessments[0].evidence.push(evidence);
-        assert_eq!(event.validate(), Err(ValidationError::VerifiedWithoutEvidence));
+        assert_eq!(
+            event.validate(),
+            Err(ValidationError::VerifiedWithoutEvidence)
+        );
     }
 
     #[test]
