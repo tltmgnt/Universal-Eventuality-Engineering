@@ -289,6 +289,9 @@ impl TaxonomyEntry {
                     || !nonempty(&self.definition)
                     || !nonempty(&self.owner)
                     || !nonempty(&self.rationale)
+                    || !nonempty(&self.approved_by)
+                    || !nonempty(&self.approval_reference)
+                    || self.supersedes.is_some()
                 {
                     return Err(ValidationError::InvalidTaxonomyEntry);
                 }
@@ -298,6 +301,8 @@ impl TaxonomyEntry {
                     || !nonempty(&self.definition)
                     || !nonempty(&self.owner)
                     || !nonempty(&self.rationale)
+                    || !nonempty(&self.approved_by)
+                    || !nonempty(&self.approval_reference)
                     || !nonempty(&self.supersedes)
                     || self.supersedes.as_deref() == Some(self.id.as_str())
                 {
@@ -324,7 +329,13 @@ impl TaxonomyRegistry {
         }
         for entry in &self.entries {
             if let Some(target) = entry.supersedes.as_deref() {
-                if !ids.contains(target) || target == entry.id {
+                let target_entry = self.entries.iter().find(|candidate| candidate.id == target);
+                if target == entry.id
+                    || !matches!(
+                        target_entry.map(|candidate| candidate.lifecycle),
+                        Some(TaxonomyLifecycle::Approved)
+                    )
+                {
                     return Err(ValidationError::InvalidSupersession);
                 }
             }
@@ -351,7 +362,9 @@ impl TaxonomyRegistry {
     ) -> Result<Vec<AssessmentObligation>, ValidationError> {
         self.validate_complete()?;
         let mut obligations = Vec::with_capacity(CANONICAL_OBLIGATION_COUNT);
-        for entry in &self.entries {
+        let mut entries: Vec<&TaxonomyEntry> = self.entries.iter().collect();
+        entries.sort_by(|left, right| left.id.cmp(&right.id));
+        for entry in entries {
             for dimension in DIMENSIONS {
                 obligations.push(AssessmentObligation {
                     eventuality_id: entry.id.clone(),
@@ -534,9 +547,19 @@ mod tests {
         entry.definition = Some("A prior reviewed definition.".into());
         entry.owner = Some("taxonomy-review-board".into());
         entry.rationale = Some("Replaced after review.".into());
+        entry.approved_by = Some("reviewer-role".into());
+        entry.approval_reference = Some("decision-record-002".into());
         entry.supersedes = Some("E999".into());
         assert_eq!(registry.validate(), Err(ValidationError::InvalidSupersession));
         entry.supersedes = Some("E001".into());
+        let target = &mut registry.entries[0];
+        target.lifecycle = TaxonomyLifecycle::Approved;
+        target.title = Some("Replacement definition".into());
+        target.definition = Some("The reviewed replacement.".into());
+        target.owner = Some("taxonomy-review-board".into());
+        target.rationale = Some("Approved after review.".into());
+        target.approved_by = Some("reviewer-role".into());
+        target.approval_reference = Some("decision-record-003".into());
         assert_eq!(registry.validate(), Ok(()));
     }
 
