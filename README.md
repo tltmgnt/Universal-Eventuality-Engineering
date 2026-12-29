@@ -37,6 +37,52 @@ A mapped test is not a verified control. A test's existence is not evidence that
 - Lean specification sketch for core evidence and status invariants.
 - CI workflow for Rust tests and formatting.
 
+## TGA-Ω usage
+
+Add `tga-omega` as a workspace dependency, then construct an observed model and a target model:
+
+```rust
+use tga_omega::{analyze, Element, ElementState, GapDimension, SystemModel};
+
+let observed = SystemModel {
+    model_id: "service".into(),
+    revision: "observed-revision".into(),
+    elements: vec![Element {
+        id: "authentication".into(),
+        dimension: GapDimension::Functional,
+        description: "Authentication capability".into(),
+        parent_id: None,
+        state: ElementState::Unknown,
+        weight: 1.0,
+        hard_constraint: true,
+        evidence_refs: vec![],
+    }],
+    relationships: vec![],
+};
+
+let target = SystemModel {
+    model_id: "service-target".into(),
+    revision: "target-revision".into(),
+    elements: vec![Element {
+        id: "authentication".into(),
+        dimension: GapDimension::Functional,
+        description: "Authentication capability".into(),
+        parent_id: None,
+        state: ElementState::Present,
+        weight: 1.0,
+        hard_constraint: true,
+        evidence_refs: vec![],
+    }],
+    relationships: vec![],
+};
+
+let report = analyze(&observed, &target)?;
+assert!(report.hard_blocked);
+# Ok::<(), tga_omega::ModelError>(())
+```
+
+The example deliberately produces an unresolved hard gap because the observed state is unknown. See the [formal specification](docs/TGA_OMEGA_FORMAL_SPEC_V1.md) for comparison and scoring semantics.
+
 ## Quick start
 
 ```bash
@@ -57,7 +103,8 @@ The initial implementation deliberately does **not** pre-populate E001–E160 wi
 
 | Area | Status |
 |---|---|
-| Rust assurance model | Initial implementation |\n| TGA-Ω analysis engine | Initial implementation; independent validation pending |
+| Rust assurance model | Initial implementation |
+| TGA-Ω analysis engine | Initial implementation; independent validation pending |
 | Unit tests | Authored; CI execution pending |
 | E001–E160 taxonomy | Not yet established in this repository |
 | External application adapters | Not implemented |
