@@ -156,8 +156,6 @@ pub enum ModelError {
     InvalidRelationship(String),
     #[error("duplicate semantic relationship: {0}")]
     DuplicateSemanticRelationship(String),
-    #[error("duplicate semantic relationship: {0}")]
-    DuplicateSemanticRelationship(String),
 }
 
 impl SystemModel {
@@ -237,6 +235,7 @@ fn gap_id(kind: GapKind, subject: &str) -> String {
         GapKind::Contradictory => "contradictory",
         GapKind::MissingRelationship => "missing_relationship",
         GapKind::UnexpectedRelationship => "unexpected_relationship",
+        GapKind::HierarchyMismatch => "hierarchy_mismatch",
     };
     format!("{prefix}:{subject}")
 }
@@ -381,10 +380,6 @@ pub fn analyze(observed: &SystemModel, target: &SystemModel) -> Result<AnalysisR
             .filter(|g| g.dimension == dimension && !matches!(g.kind, GapKind::Unexpected | GapKind::UnexpectedRelationship))
             .map(|g| g.weight).sum();
         let relevant: Vec<&Gap> = gaps.iter().filter(|g| g.dimension == dimension).collect();
-        let edge_unresolved_weight = if dimension == GapDimension::Structural {
-            gaps.iter().filter(|g| g.dimension == GapDimension::Structural && g.kind == GapKind::MissingRelationship).map(|g| g.weight).sum::<f64>()
-        } else { 0.0 };
-        let unresolved_weight = unresolved_weight + edge_unresolved_weight;
         total_required += required_weight;
         total_unresolved += unresolved_weight;
         dimensions.push(DimensionScore {
