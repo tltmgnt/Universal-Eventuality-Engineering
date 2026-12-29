@@ -93,6 +93,14 @@ pub enum ValidationError {
     InvalidDigest,
     #[error("evidence artifact path must not be empty")]
     EmptyArtifact,
+    #[error("taxonomy schema version and taxonomy version must not be empty")]
+    InvalidTaxonomyVersion,
+    #[error("taxonomy entry metadata is inconsistent with its lifecycle status")]
+    InvalidTaxonomyEntry,
+    #[error("canonical taxonomy must contain each identifier E001 through E160 exactly once")]
+    IncompleteTaxonomy,
+    #[error("supersession target must be a different, existing taxonomy identifier")]
+    InvalidSupersession,
 }
 
 impl Evidence {
@@ -172,6 +180,188 @@ impl Eventuality {
     }
 }
 
+
+/// The reviewed lifecycle of a canonical eventuality definition.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum TaxonomyLifecycle {
+    Reserved,
+    Proposed,
+    Approved,
+    Deprecated,
+    Superseded,
+}
+
+/// A governed taxonomy record. Reserved entries intentionally carry no invented meaning.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TaxonomyEntry {
+    pub id: String,
+    pub lifecycle: TaxonomyLifecycle,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub definition: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub owner: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rationale: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub approved_by: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub approval_reference: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub supersedes: Option<String>,
+}
+
+/// Versioned registry for the controlled E001–E160 namespace.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TaxonomyRegistry {
+    pub schema_version: String,
+    pub taxonomy_version: String,
+    pub entries: Vec<TaxonomyEntry>,
+}
+
+/// One of the six generated assessment obligations for a taxonomy entry.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AssessmentObligation {
+    pub eventuality_id: String,
+    pub dimension: Dimension,
+    pub status: CoverageStatus,
+}
+
+pub const CANONICAL_EVENTUALITY_COUNT: usize = 160;
+pub const CANONICAL_OBLIGATION_COUNT: usize = CANONICAL_EVENTUALITY_COUNT * DIMENSIONS.len();
+
+fn nonempty(value: &Option<String>) -> bool {
+    value.as_ref().is_some_and(|text| !text.trim().is_empty())
+}
+
+impl TaxonomyEntry {
+    pub fn validate(&self) -> Result<(), ValidationError> {
+        let id_bytes = self.id.as_bytes();
+        if id_bytes.len() != 4
+            || id_bytes[0] != b'E'
+            || !id_bytes[1..].iter().all(u8::is_ascii_digit)
+            || !(1..=CANONICAL_EVENTUALITY_COUNT)
+                .contains(&self.id[1..].parse::<usize>().unwrap_or(0))
+        {
+            return Err(ValidationError::InvalidId);
+        }
+
+        let descriptive_fields = [
+            &self.title,
+            &self.definition,
+            &self.owner,
+            &self.rationale,
+        ];
+        match self.lifecycle {
+            TaxonomyLifecycle::Reserved => {
+                if descriptive_fields.iter().any(|field| field.is_some())
+                    || self.approved_by.is_some()
+                    || self.approval_reference.is_some()
+                    || self.supersedes.is_some()
+                {
+                    return Err(ValidationError::InvalidTaxonomyEntry);
+                }
+            }
+            TaxonomyLifecycle::Proposed => {
+                if descriptive_fields.iter().any(|field| !nonempty(field))
+                    || self.approved_by.is_some()
+                    || self.approval_reference.is_some()
+                    || self.supersedes.is_some()
+                {
+                    return Err(ValidationError::InvalidTaxonomyEntry);
+                }
+            }
+            TaxonomyLifecycle::Approved => {
+                if descriptive_fields.iter().any(|field| !nonempty(field))
+                    || !nonempty(&self.approved_by)
+                    || !nonempty(&self.approval_reference)
+                    || self.supersedes.is_some()
+                {
+                    return Err(ValidationError::InvalidTaxonomyEntry);
+                }
+            }
+            TaxonomyLifecycle::Deprecated => {
+                if !nonempty(&self.title)
+                    || !nonempty(&self.definition)
+                    || !nonempty(&self.owner)
+                    || !nonempty(&self.rationale)
+                {
+                    return Err(ValidationError::InvalidTaxonomyEntry);
+                }
+            }
+            TaxonomyLifecycle::Superseded => {
+                if !nonempty(&self.title)
+                    || !nonempty(&self.definition)
+                    || !nonempty(&self.owner)
+                    || !nonempty(&self.rationale)
+                    || !nonempty(&self.supersedes)
+                    || self.supersedes.as_deref() == Some(self.id.as_str())
+                {
+                    return Err(ValidationError::InvalidTaxonomyEntry);
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+impl TaxonomyRegistry {
+    /// Validate version metadata, entry lifecycle rules, uniqueness, and references.
+    pub fn validate(&self) -> Result<(), ValidationError> {
+        if self.schema_version.trim().is_empty() || self.taxonomy_version.trim().is_empty() {
+            return Err(ValidationError::InvalidTaxonomyVersion);
+        }
+        let mut ids = BTreeSet::new();
+        for entry in &self.entries {
+            entry.validate()?;
+            if !ids.insert(entry.id.as_str()) {
+                return Err(ValidationError::DuplicateDimension);
+            }
+        }
+        for entry in &self.entries {
+            if let Some(target) = entry.supersedes.as_deref() {
+                if !ids.contains(target) || target == entry.id {
+                    return Err(ValidationError::InvalidSupersession);
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// Require a complete, gap-free E001–E160 identifier namespace.
+    pub fn validate_complete(&self) -> Result<(), ValidationError> {
+        self.validate()?;
+        if self.entries.len() != CANONICAL_EVENTUALITY_COUNT
+            || (1..=CANONICAL_EVENTUALITY_COUNT).any(|number| {
+                !self.entries.iter().any(|entry| entry.id == format!("E{number:03}"))
+            })
+        {
+            return Err(ValidationError::IncompleteTaxonomy);
+        }
+        Ok(())
+    }
+
+    /// Materialize six NOT_ASSESSED obligations per canonical eventuality.
+    pub fn assessment_obligations(
+        &self,
+    ) -> Result<Vec<AssessmentObligation>, ValidationError> {
+        self.validate_complete()?;
+        let mut obligations = Vec::with_capacity(CANONICAL_OBLIGATION_COUNT);
+        for entry in &self.entries {
+            for dimension in DIMENSIONS {
+                obligations.push(AssessmentObligation {
+                    eventuality_id: entry.id.clone(),
+                    dimension,
+                    status: CoverageStatus::NotAssessed,
+                });
+            }
+        }
+        Ok(obligations)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -240,7 +430,10 @@ mod tests {
         let mut evidence = passing_evidence();
         evidence.outcome = EvidenceOutcome::Fail;
         event.assessments[0].evidence.push(evidence);
-        assert_eq!(event.validate(), Err(ValidationError::VerifiedWithoutEvidence));
+        assert_eq!(
+            event.validate(),
+            Err(ValidationError::VerifiedWithoutEvidence)
+        );
     }
 
     #[test]
