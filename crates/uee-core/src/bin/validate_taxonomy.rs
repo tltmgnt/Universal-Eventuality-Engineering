@@ -1,8 +1,8 @@
 use std::env;
 use std::fmt::Write as _;
 use std::fs;
-use std::process::ExitCode;
 use std::path::Path;
+use std::process::ExitCode;
 use uee_core::{TaxonomyRegistry, DIMENSIONS};
 
 fn render_matrix(registry: &TaxonomyRegistry) -> Result<String, String> {
@@ -21,13 +21,25 @@ fn render_matrix(registry: &TaxonomyRegistry) -> Result<String, String> {
         "# Eventuality Master Matrix — Registry v1\n\n> Generated inventory: E001–E160 × six assurance dimensions = 960 assessment obligations. Every cell is initially `NOT_ASSESSED`. The identifiers are reserved slots, not approved event definitions. This matrix is a planning inventory, not proof of coverage.\n\n",
     );
     writeln!(matrix, "| ID | {} |", dimension_names.join(" | ")).unwrap();
-    writeln!(matrix, "|---|{}|", dimension_names.iter().map(|_| "---").collect::<Vec<_>>().join("|")).unwrap();
+    writeln!(
+        matrix,
+        "|---|{}|",
+        dimension_names
+            .iter()
+            .map(|_| "---")
+            .collect::<Vec<_>>()
+            .join("|")
+    )
+    .unwrap();
     for row in obligations.chunks(DIMENSIONS.len()) {
         let id = &row[0].eventuality_id;
         writeln!(
             matrix,
             "| {id} | {} |",
-            row.iter().map(|_| "NOT_ASSESSED").collect::<Vec<_>>().join(" | ")
+            row.iter()
+                .map(|_| "NOT_ASSESSED")
+                .collect::<Vec<_>>()
+                .join(" | ")
         )
         .unwrap();
     }
