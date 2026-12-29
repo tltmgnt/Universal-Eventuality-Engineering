@@ -1,0 +1,242 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Universal Eventuality Agent Run Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "repository",
+    "target",
+    "state",
+    "started_at",
+    "events",
+    "checks",
+    "governance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "repository": {
+      "type": "object",
+      "required": [
+        "full_name"
+      ],
+      "properties": {
+        "full_name": {
+          "type": "string"
+        },
+        "id": {
+          "type": [
+            "string",
+            "integer"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "target": {
+      "type": "object",
+      "required": [
+        "base_sha",
+        "head_sha"
+      ],
+      "properties": {
+        "pull_request": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "branch": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "base_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "head_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "state": {
+      "enum": [
+        "CREATED",
+        "INPUT_VALIDATED",
+        "BASELINED",
+        "PLANNED",
+        "AUTHORIZED",
+        "EXECUTING",
+        "OUTCOME_CAPTURED",
+        "VERIFIED",
+        "REPRODUCED",
+        "GOVERNANCE_PENDING",
+        "CLOSED",
+        "INVALID",
+        "ERROR",
+        "TIMEOUT",
+        "CANCELLED",
+        "INTERRUPTED",
+        "RESOURCE_LIMIT",
+        "UNVERIFIED",
+        "QUARANTINED",
+        "DISPUTED",
+        "BLOCKED",
+        "RECOVERY_REQUIRED",
+        "INCONCLUSIVE"
+      ]
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "completed_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "event_id",
+          "status"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "NOT_IMPLEMENTED",
+              "NOT_TESTED",
+              "PASS",
+              "FAIL",
+              "BLOCKED",
+              "NOT_APPLICABLE",
+              "UNCLASSIFIED"
+            ]
+          },
+          "evidence_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "recovery_ref": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "status"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "PENDING",
+              "SKIPPED",
+              "BLOCKED",
+              "STALE",
+              "INCONCLUSIVE"
+            ]
+          },
+          "commit_sha": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "run_id": {
+            "type": [
+              "string",
+              "integer",
+              "null"
+            ]
+          },
+          "artifact_digests": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "governance": {
+      "type": "object",
+      "required": [
+        "decision"
+      ],
+      "properties": {
+        "decision": {
+          "enum": [
+            "PENDING",
+            "SUPPORTED",
+            "REPRODUCED",
+            "VALIDATED",
+            "STABLE",
+            "ASSURED",
+            "REJECTED",
+            "INCONCLUSIVE",
+            "FURTHER_TESTING"
+          ]
+        },
+        "authority": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "decision_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "known_gaps": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "supersedes_run": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}
