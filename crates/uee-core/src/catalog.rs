@@ -68,9 +68,7 @@ pub enum ImiaToUeeTarget {
 /// IMIA Recovery remains host-specific and is not aliased to UEE Verification.
 pub fn uee_to_imia_dimension(dimension: Dimension) -> UeeToImiaTarget {
     match dimension {
-        Dimension::Detection => {
-            UeeToImiaTarget::Operational(ImiaCoverageDimension::Detection)
-        }
+        Dimension::Detection => UeeToImiaTarget::Operational(ImiaCoverageDimension::Detection),
         Dimension::Classification => {
             UeeToImiaTarget::Operational(ImiaCoverageDimension::Classification)
         }
@@ -78,9 +76,7 @@ pub fn uee_to_imia_dimension(dimension: Dimension) -> UeeToImiaTarget {
         Dimension::Persistence => {
             UeeToImiaTarget::Operational(ImiaCoverageDimension::EvidencePersistence)
         }
-        Dimension::Governance => {
-            UeeToImiaTarget::Operational(ImiaCoverageDimension::Governance)
-        }
+        Dimension::Governance => UeeToImiaTarget::Operational(ImiaCoverageDimension::Governance),
         Dimension::Verification => UeeToImiaTarget::VerificationGateOnly,
     }
 }
@@ -95,9 +91,7 @@ pub fn imia_to_uee_dimension(dimension: ImiaCoverageDimension) -> ImiaToUeeTarge
         ImiaCoverageDimension::EvidencePersistence => {
             ImiaToUeeTarget::Operational(Dimension::Persistence)
         }
-        ImiaCoverageDimension::Governance => {
-            ImiaToUeeTarget::Operational(Dimension::Governance)
-        }
+        ImiaCoverageDimension::Governance => ImiaToUeeTarget::Operational(Dimension::Governance),
         ImiaCoverageDimension::Recovery => ImiaToUeeTarget::HostSpecific,
     }
 }
@@ -649,7 +643,10 @@ mod tests {
     fn five_operational_dimensions_round_trip_without_positional_aliasing() {
         for (uee, imia) in [
             (Dimension::Detection, ImiaCoverageDimension::Detection),
-            (Dimension::Classification, ImiaCoverageDimension::Classification),
+            (
+                Dimension::Classification,
+                ImiaCoverageDimension::Classification,
+            ),
             (Dimension::Handling, ImiaCoverageDimension::Handling),
             (
                 Dimension::Persistence,
