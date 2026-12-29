@@ -83,6 +83,8 @@ pub enum ValidationError {
     EmptyTitle,
     #[error("duplicate dimension assessment")]
     DuplicateDimension,
+    #[error("duplicate taxonomy identifier")]
+    DuplicateTaxonomyId,
     #[error("all six assurance dimensions must be present")]
     MissingDimension,
     #[error("verified status requires passing evidence bound to an exact commit")]
@@ -317,7 +319,7 @@ impl TaxonomyRegistry {
         for entry in &self.entries {
             entry.validate()?;
             if !ids.insert(entry.id.as_str()) {
-                return Err(ValidationError::DuplicateDimension);
+                return Err(ValidationError::DuplicateTaxonomyId);
             }
         }
         for entry in &self.entries {
@@ -491,7 +493,7 @@ mod tests {
     fn registry_rejects_duplicate_identifier() {
         let mut registry = reserved_registry();
         registry.entries[1].id = "E001".into();
-        assert_eq!(registry.validate(), Err(ValidationError::DuplicateDimension));
+        assert_eq!(registry.validate(), Err(ValidationError::DuplicateTaxonomyId));
     }
 
     #[test]
