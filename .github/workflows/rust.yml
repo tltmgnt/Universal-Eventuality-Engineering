@@ -55,7 +55,7 @@ jobs:
           invalid_pass["events"][0].pop("tested_commit")
           # The schema validates structure and applicability. Rust enforces the
           # cross-field PASS provenance rule.
-          validator.validate(invalid_pass)
+          assert list(validator.iter_errors(invalid_pass)), "PASS without provenance unexpectedly accepted by schema"
           PY
       - name: Lint
         run: cargo clippy --workspace --all-targets -- -D warnings

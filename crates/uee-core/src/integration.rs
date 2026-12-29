@@ -123,7 +123,7 @@ impl ImiaEventCoverage {
         if self.requires_digest_backed_evidence() {
             if self.implementation_ref.as_deref().unwrap_or("").trim().is_empty()
                 || self.test_ref.as_deref().unwrap_or("").trim().is_empty()
-                || self.tested_commit.as_deref().is_none_or(|sha| !is_full_sha(sha))
+                || self.tested_commit.as_deref().map_or(true, |sha| !is_full_sha(sha))
             {
                 return Err(ImiaContractError::PassWithoutProvenance);
             }

@@ -181,6 +181,79 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {
+                "properties": {
+                  "detection": {
+                    "const": "PASS"
+                  }
+                },
+                "required": [
+                  "detection"
+                ]
+              },
+              {
+                "properties": {
+                  "classification": {
+                    "const": "PASS"
+                  }
+                },
+                "required": [
+                  "classification"
+                ]
+              },
+              {
+                "properties": {
+                  "handling": {
+                    "const": "PASS"
+                  }
+                },
+                "required": [
+                  "handling"
+                ]
+              },
+              {
+                "properties": {
+                  "evidence": {
+                    "const": "PASS"
+                  }
+                },
+                "required": [
+                  "evidence"
+                ]
+              },
+              {
+                "properties": {
+                  "recovery": {
+                    "const": "PASS"
+                  }
+                },
+                "required": [
+                  "recovery"
+                ]
+              },
+              {
+                "properties": {
+                  "governance": {
+                    "const": "PASS"
+                  }
+                },
+                "required": [
+                  "governance"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "required": [
+              "implementation_ref",
+              "test_ref",
+              "tested_commit"
+            ]
+          }
         }
       ]
     }
