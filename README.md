@@ -55,7 +55,7 @@ The initial implementation deliberately does **not** pre-populate E001–E160 wi
 
 | Area | Status |
 |---|---|
-| Rust assurance model | Initial implementation |
+| Rust assurance model | Initial implementation |\n| TGA-Ω analysis engine | Initial implementation; independent validation pending |
 | Unit tests | Authored; CI execution pending |
 | E001–E160 taxonomy | Not yet established in this repository |
 | External application adapters | Not implemented |
@@ -65,7 +65,7 @@ The initial implementation deliberately does **not** pre-populate E001–E160 wi
 
 ## Roadmap
 
-See [ROADMAP.md](ROADMAP.md), [ARCHITECTURE.md](docs/ARCHITECTURE.md), and [CONTRIBUTING.md](CONTRIBUTING.md).
+See [ROADMAP.md](ROADMAP.md), [ARCHITECTURE.md](docs/ARCHITECTURE.md), [TGA-Ω Formal Specification](docs/TGA_OMEGA_FORMAL_SPEC_V1.md), [TGA-Ω Acceptance Standard](docs/TGA_OMEGA_ACCEPTANCE_STANDARD_V1.md), and [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
