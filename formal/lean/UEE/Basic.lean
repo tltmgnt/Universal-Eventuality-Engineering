@@ -6,9 +6,9 @@ inductive Dimension where
   | detection
   | classification
   | handling
-  | persistence
+  | evidence
+  | recovery
   | governance
-  | verification
   deriving DecidableEq, Repr
 
 inductive Outcome where

@@ -19,9 +19,10 @@ UEE validates assessment record structure. It does not grant authority to promot
 ## Data exchange
 
 A host may export an eventuality assessment conforming to `schemas/eventuality.schema.json`. The host must preserve:
-- stable eventuality identifier;
+- stable eventuality identifier and taxonomy version;
+- lifecycle state and approval provenance for approved definitions;
 - explicit taxonomy/schema version;
-- one assessment per applicable dimension (the first schema version requires all six);
+- one assessment per applicable dimension (Detection, Classification, Handling, Evidence, Recovery, Governance);
 - exact source commit;
 - digest of exact evidence bytes;
 - outcome and artifact locator.

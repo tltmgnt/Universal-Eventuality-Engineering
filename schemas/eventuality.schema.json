@@ -6,7 +6,7 @@
   "additionalProperties": false,
   "required": ["id", "title", "assessments"],
   "properties": {
-    "id": { "type": "string", "pattern": "^E[0-9]{3}$" },
+    "id": { "type": "string", "pattern": "^E(00[1-9]|0[1-9][0-9]|1[0-5][0-9]|160)$" },
     "title": { "type": "string", "minLength": 1 },
     "assessments": {
       "type": "array",
@@ -22,7 +22,7 @@
       "required": ["dimension", "status", "evidence"],
       "properties": {
         "dimension": {
-          "enum": ["detection", "classification", "handling", "persistence", "governance", "verification"]
+          "enum": ["detection", "classification", "handling", "evidence", "recovery", "governance"]
         },
         "status": {
           "enum": ["not_assessed", "unmapped", "partially_mapped", "mapped", "verified", "regression_detected", "blocked", "inconclusive"]

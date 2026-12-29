@@ -1,0 +1,646 @@
+{
+  "schema_version": "1.0.0",
+  "taxonomy_version": "0.1.0-reserved",
+  "entries": [
+    {
+      "id": "E001",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E002",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E003",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E004",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E005",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E006",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E007",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E008",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E009",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E010",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E011",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E012",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E013",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E014",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E015",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E016",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E017",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E018",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E019",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E020",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E021",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E022",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E023",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E024",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E025",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E026",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E027",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E028",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E029",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E030",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E031",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E032",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E033",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E034",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E035",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E036",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E037",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E038",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E039",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E040",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E041",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E042",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E043",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E044",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E045",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E046",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E047",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E048",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E049",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E050",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E051",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E052",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E053",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E054",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E055",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E056",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E057",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E058",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E059",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E060",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E061",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E062",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E063",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E064",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E065",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E066",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E067",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E068",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E069",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E070",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E071",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E072",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E073",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E074",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E075",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E076",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E077",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E078",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E079",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E080",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E081",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E082",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E083",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E084",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E085",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E086",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E087",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E088",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E089",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E090",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E091",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E092",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E093",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E094",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E095",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E096",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E097",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E098",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E099",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E100",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E101",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E102",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E103",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E104",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E105",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E106",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E107",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E108",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E109",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E110",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E111",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E112",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E113",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E114",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E115",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E116",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E117",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E118",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E119",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E120",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E121",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E122",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E123",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E124",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E125",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E126",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E127",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E128",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E129",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E130",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E131",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E132",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E133",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E134",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E135",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E136",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E137",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E138",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E139",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E140",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E141",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E142",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E143",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E144",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E145",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E146",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E147",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E148",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E149",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E150",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E151",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E152",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E153",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E154",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E155",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E156",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E157",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E158",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E159",
+      "lifecycle": "reserved"
+    },
+    {
+      "id": "E160",
+      "lifecycle": "reserved"
+    }
+  ]
+}

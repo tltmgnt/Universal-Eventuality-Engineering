@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/tltmgnt/Universal-Eventuality-Engineering/blob/main/schemas/taxonomy-registry.schema.json",
+  "title": "UEE Versioned Canonical Taxonomy Registry",
+  "description": "A controlled E001-E160 namespace. Reserved identifiers intentionally have no asserted meaning.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "taxonomy_version", "entries"],
+  "properties": {
+    "schema_version": {"type": "string", "minLength": 1},
+    "taxonomy_version": {"type": "string", "minLength": 1},
+    "entries": {
+      "type": "array",
+      "minItems": 160,
+      "maxItems": 160,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/entry"}
+    }
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "lifecycle"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^E(00[1-9]|0[1-9][0-9]|1[0-5][0-9]|160)$"},
+        "lifecycle": {"enum": ["reserved", "proposed", "approved", "deprecated", "superseded"]},
+        "title": {"type": "string", "minLength": 1},
+        "definition": {"type": "string", "minLength": 1},
+        "owner": {"type": "string", "minLength": 1},
+        "rationale": {"type": "string", "minLength": 1},
+        "approved_by": {"type": "string", "minLength": 1},
+        "approval_reference": {"type": "string", "minLength": 1},
+        "superseded_by": {"type": "string", "pattern": "^E(00[1-9]|0[1-9][0-9]|1[0-5][0-9]|160)$"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"lifecycle": {"const": "reserved"}}},
+          "then": {"not": {"anyOf": [
+            {"required": ["title"]}, {"required": ["definition"]}, {"required": ["owner"]},
+            {"required": ["rationale"]}, {"required": ["approved_by"]},
+            {"required": ["approval_reference"]}, {"required": ["superseded_by"]}
+          ]}}
+        },
+        {
+          "if": {"properties": {"lifecycle": {"const": "proposed"}}},
+          "then": {"required": ["title", "definition", "owner", "rationale"],
+            "not": {"anyOf": [{"required": ["approved_by"]}, {"required": ["approval_reference"]}, {"required": ["superseded_by"]}]}}
+        },
+        {
+          "if": {"properties": {"lifecycle": {"const": "approved"}}},
+          "then": {"required": ["title", "definition", "owner", "rationale", "approved_by", "approval_reference"],
+            "not": {"required": ["superseded_by"]}}
+        },
+        {
+          "if": {"properties": {"lifecycle": {"const": "deprecated"}}},
+          "then": {"required": ["title", "definition", "owner", "rationale", "approved_by", "approval_reference"]}
+        },
+        {
+          "if": {"properties": {"lifecycle": {"const": "superseded"}}},
+          "then": {"required": ["title", "definition", "owner", "rationale", "approved_by", "approval_reference", "superseded_by"]}
+        }
+      ]
+    }
+  }
+}

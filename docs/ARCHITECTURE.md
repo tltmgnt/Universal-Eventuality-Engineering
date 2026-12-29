@@ -1,12 +1,25 @@
 # Architecture
 
-## Assurance model
+## Six-dimensional eventuality assurance
 
 For each eventuality (e_i), UEE tracks six independent assessments:
 
-`A(e_i) = (D, C, H, P, G, V)`
+`A(e_i) = (D, C, H, E, R, G)`
 
-where detection, classification, handling, persistence, governance, and verification are separately assessed. An aggregate percentage must never conceal a critical unverified dimension.
+- **Detection (D):** observe the event or condition.
+- **Classification (C):** identify its type, severity, scope, and uncertainty.
+- **Handling (H):** apply the defined safe response or terminate safely.
+- **Evidence (E):** preserve inputs, outputs, provenance, digests, and negative results.
+- **Recovery (R):** restore or reconcile safely without erasing history.
+- **Governance (G):** enforce identity, authority, approvals, and permitted state transitions.
+
+No aggregate percentage may conceal a critical unverified dimension. Coverage dimensions are independent obligations, not a weighted score.
+
+## Canonical taxonomy registry
+
+The versioned registry reserves E001–E160 and derives six `NOT_ASSESSED` obligations for each identifier (960 total). Reserved IDs are namespace slots, not approved definitions. A slot gains meaning only through a proposed definition with an owner and rationale, followed by an explicit approval record. Deprecated and superseded definitions remain addressable; identifiers are never silently recycled.
+
+The Rust validator enforces lifecycle metadata, identifier uniqueness, complete E001–E160 coverage, and supersession references. The JSON Schema validates record shape; it does not replace Rust's cross-record invariants or the external governance authority.
 
 ## Evidence binding
 
@@ -29,7 +42,7 @@ A passing artifact is necessary but not sufficient for a system-level assurance 
 - `Blocked`: verification cannot proceed due to a known dependency or authority gap.
 - `Inconclusive`: available evidence does not establish pass or fail.
 
-The Rust core validates local record consistency. It does not yet enforce monotonic history, event-store append-only semantics, identity, signatures, revocation, or independent reproduction. Those are roadmap items.
+The Rust core validates local record consistency. It does not yet enforce monotonic history, event-store append-only semantics, identity, signatures, revocation, or independent reproduction. Those remain separate implementation stages.
 
 ## Trust boundaries
 

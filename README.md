@@ -2,7 +2,7 @@
 
 A reusable, evidence-driven framework for identifying, modeling, testing, recovering from, and governing system eventualities.
 
-> **Maturity:** initial scaffold / experimental. The reference Rust library and tests are an initial implementation, not a certified assurance product. No canonical E001–E160 taxonomy is asserted by this repository yet.
+> **Maturity:** initial scaffold / experimental. The reference Rust library and tests are an initial implementation, not a certified assurance product. E001–E160 are reserved registry identifiers; definitions remain unapproved until governed review.
 
 ## Mission
 
@@ -13,9 +13,9 @@ It separates six assurance dimensions:
 1. **Detection** — can the system observe the eventuality?
 2. **Classification** — can it identify and distinguish the condition?
 3. **Handling** — is there a defined, safe response?
-4. **Persistence** — is the event and its outcome durably recorded?
-5. **Governance** — are authority, approval, and state-transition rules enforced?
-6. **Verification** — is there reproducible evidence that the control works?
+4. **Evidence** — are inputs, outputs, provenance, digests, and negative results preserved?
+5. **Recovery** — can the system restore or reconcile safely without erasing history?
+6. **Governance** — are authority, approval, and state-transition rules enforced?
 
 A mapped test is not a verified control. A test's existence is not evidence that it passed. Missing evidence is never PASS.
 
@@ -33,6 +33,7 @@ A mapped test is not a verified control. A test's existence is not evidence that
 - Evidence records bound to an exact source commit and content digest.
 - Explicit status distinctions; no automatic promotion from mapping to verification.
 - Lean specification sketch for core evidence and status invariants.
+- Versioned E001–E160 reserved-ID registry and Rust validator generating 960 NOT_ASSESSED obligations.
 - CI workflow for Rust tests and formatting.
 
 ## Quick start
@@ -41,6 +42,7 @@ A mapped test is not a verified control. A test's existence is not evidence that
 cargo test --workspace
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
+cargo run -p uee-core --bin uee-validate-taxonomy -- taxonomy/registry.v1.json
 ```
 
 The Lean files are specification artifacts; proof completeness and compiler verification are pending.
@@ -49,15 +51,15 @@ The Lean files are specification artifacts; proof completeness and compiler veri
 
 Each eventuality has six independent dimension records. Initial states are `NotAssessed`. `Mapped` means a requirement/control mapping exists. `Verified` is valid only when a passing evidence record is attached and bound to an exact commit. A failed, inconclusive, stale, or absent artifact cannot satisfy verification.
 
-The initial implementation deliberately does **not** pre-populate E001–E160 with invented meanings. Canonical identifiers and definitions must be reviewed and approved before being declared normative.
+The registry reserves E001–E160 without inventing definitions. Each ID produces six NOT_ASSESSED assessment obligations (960 total). Definitions move through Reserved → Proposed → Approved, with Deprecated and Superseded retained as historical states. A reserved identifier is not a canonical definition.
 
 ## Status
 
 | Area | Status |
 |---|---|
 | Rust assurance model | Initial implementation |
-| Unit tests | Authored; CI execution pending |
-| E001–E160 taxonomy | Not yet established in this repository |
+| Unit tests | 14 passed on exact feature-branch CI run; revalidate each new commit |
+| E001–E160 namespace registry | Reserved IDs; definitions await governed review |
 | External application adapters | Not implemented |
 | Lean proofs | Specification sketch; pending |
 | Security review | Pending |
@@ -65,7 +67,7 @@ The initial implementation deliberately does **not** pre-populate E001–E160 wi
 
 ## Roadmap
 
-See [ROADMAP.md](ROADMAP.md), [ARCHITECTURE.md](docs/ARCHITECTURE.md), and [CONTRIBUTING.md](CONTRIBUTING.md).
+See [ROADMAP.md](ROADMAP.md), [ARCHITECTURE.md](docs/ARCHITECTURE.md), [TAXONOMY_GOVERNANCE.md](docs/TAXONOMY_GOVERNANCE.md), and [EVENTUALITY_MASTER_MATRIX.md](docs/EVENTUALITY_MASTER_MATRIX.md).
 
 ## License
 

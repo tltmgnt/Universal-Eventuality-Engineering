@@ -6,7 +6,12 @@ license.workspace = true
 rust-version.workspace = true
 description = "Evidence-driven eventuality coverage and assurance primitives"
 
+[[bin]]
+name = "uee-validate-taxonomy"
+path = "src/bin/validate_taxonomy.rs"
+
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 sha2 = "0.10"
+serde_json = "1"
 thiserror = "1"
